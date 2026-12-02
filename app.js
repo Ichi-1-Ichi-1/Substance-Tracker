@@ -134,7 +134,7 @@ function dependenceHtml(list, k) {
 
 // Duration until ~97 % is eliminated (5 half-lives).
 const bloodText = e => inBloodHours(e) ? tr('ca.') + ' ' + fmtDur(inBloodHours(e)) : tr('unbekannt');
-const inBloodHours = e => e && e.h ? e.h * 5 : null;
+const inBloodHours = e => { const p = e && window.PK && window.PK.paramsFor(e); return p ? window.PK.inBloodHours(p) : (e && e.h ? e.h * 5 : null); };
 function fmtDur(h) {
   if (h == null) return tr('unbekannt');
   if (h < 1) return tr('{n} Min.', { n: Math.max(1, Math.round(h * 60)) });
@@ -237,18 +237,31 @@ const logsOn = k => db.logs.filter(l => l.time.slice(0, 10) === k).sort((a, b) =
 const colorOf = l => (subById(l.subId) || db.substances.find(s => s.name === l.name) || {}).color || '#9ca3af';
 const defaultActive = name => { const h = inBloodHours(lookup(name)); return h ? Math.round(h / 24) : 0; };
 const activeDays = name => (db.settings.activeDays || {})[name] ?? defaultActive(name);
-// Rough remaining amount in the body at time t (simple exponential decay, ignores depot absorption).
+// ---------- Pharmakokinetik (pk-model.js) — alle Werte sind Modellschätzungen ----------
+// Stabiler Wirkstoff-Schlüssel: kanonischer Lexikonname (eint Aliasse), NICHT der rohe Anzeigename.
+const pkKey = name => { const e = lookup(name); return e ? e.name : name; };
+const pkParamsOf = name => (window.PK ? window.PK.paramsFor(lookup(name)) : null);
+// Alle PROTOKOLLIERTEN Dosen desselben Wirkstoffs (per Schlüssel aggregiert).
+function pkDoses(name) {
+  const key = pkKey(name);
+  return db.logs.filter(l => l.amount != null && pkKey(l.name) === key)
+    .map(l => ({ amount: l.amount, unit: l.unit, tMs: new Date(l.time).getTime() }));
+}
+function pkStateAt(name, t) { const p = pkParamsOf(name); return p && window.PK ? window.PK.state(pkDoses(name), p, t) : null; }
+// Primärgröße zum Zeitpunkt t (Depotmenge bei Depots, Körpermenge sonst). Reine Schätzung.
 function levelAt(name, t) {
-  const e = lookup(name);
-  if (!e || !e.h) return null;
-  let v = 0, unit = '', any = false;
-  for (const l of db.logs) {
-    if (l.name !== name || l.amount == null) continue;
-    const dt = (t - new Date(l.time)) / 3.6e6;
-    if (dt < 0) continue;
-    v += l.amount * Math.pow(0.5, dt / e.h); unit = l.unit; any = true;
+  const st = pkStateAt(name, t), e = lookup(name);
+  if (!st || !st.primary) return null;
+  return { v: st.primary.value, unit: st.primary.unit, e, state: st };
+}
+// Kurzanzeige für die Tagesliste, modelltyp-abhängig und als Schätzung gekennzeichnet.
+function pkShort(lv) {
+  const n = v => fmtNum(v, v < 10 ? 1 : 0), st = lv.state;
+  if (st && st.kind === 'depot') {
+    const r = st.releaseMgPerDay;
+    return `≈ ${n(st.depotMg)} mg ${tr('im Depot')}${r != null ? ` · ${tr('Freisetzung')} ≈ ${n(r)} mg/${tr('Tag')}` : ''} · ${tr('geschätzt')}`;
   }
-  return any ? { v, unit, e } : null;
+  return `≈ ${n(lv.v)} ${tr(lv.unit)} ${tr('im Körper')} · ${tr('geschätzt')}`;
 }
 function setActiveDays(name, v) {
   const n = num(v);
@@ -265,8 +278,8 @@ function activeHours(name) {
 // Substances whose last dose before time `at` is still within its window, with hours remaining.
 function inSystem(at) {
   const last = {};
-  for (const l of db.logs) { const t = new Date(l.time).getTime(); if (t <= at && (!last[l.name] || t > last[l.name].t)) last[l.name] = { t, l }; }
-  return Object.entries(last).map(([name, { t, l }]) => { const win = activeHours(name); return { name, l, d: l.time.slice(0, 10), win, left: win - (at - t) / 3.6e6 }; })
+  for (const l of db.logs) { const key = pkKey(l.name), t = new Date(l.time).getTime(); if (t <= at && (!last[key] || t > last[key].t)) last[key] = { t, l, name: key }; }
+  return Object.values(last).map(({ t, l, name }) => { const win = activeHours(name); return { name, l, d: l.time.slice(0, 10), win, left: win - (at - t) / 3.6e6 }; })
     .filter(x => x.win > 0 && x.left > 0).sort((a, b) => b.left - a.left);
 }
 const fmtLeft = h => h >= 36 ? tr('noch {n} Tage', { n: Math.round(h / 24) }) : h >= 20 ? tr('noch ~1 Tag') : tr('noch {n} Std.', { n: Math.max(1, Math.round(h)) });
@@ -435,12 +448,12 @@ async function renderDay() {
   // Still in the system
   const at = dayEnd;
   // Shown even on plan days (e.g. weekly depot shots stay visible the day the next dose is due).
-  const sys = inSystem(at).filter(x => !logs.some(l => l.name === x.name));
+  const sys = inSystem(at).filter(x => !logs.some(l => pkKey(l.name) === x.name));
   if (sys.length) html += `<h2>${tr('Im System')} <span class="muted">${tr('wirkt noch nach')}</span></h2><div class="card">` + sys.map(x => {
     const lv = levelAt(x.name, at);
     return `<div class="entry" onclick="showLevel(${esc(JSON.stringify(x.name))})" style="cursor:pointer"><div class="row"><div class="dot" style="background:${esc(colorOf(x.l))}"></div><div class="grow name">${esc(x.name)}</div>
       <span class="muted">${fmtLeft(x.left)} ›</span></div>
-      <div class="muted" style="margin-left:22px">${tr('zuletzt')} ${fmtDay(x.d)}${x.l.amount != null ? ' · ' + fmtNum(x.l.amount) + ' ' + esc(tr(x.l.unit)) : ''}${lv ? ` · ≈ ${fmtNum(lv.v, lv.v < 10 ? 1 : 0)} ${esc(tr(lv.unit))} ${tr('im Körper')}` : ''}</div>
+      <div class="muted" style="margin-left:22px">${tr('zuletzt')} ${fmtDay(x.d)}${x.l.amount != null ? ' · ' + fmtNum(x.l.amount) + ' ' + esc(tr(x.l.unit)) : ''}${lv ? ' · ' + pkShort(lv) : ''}</div>
       <div class="bar-bg" style="margin-left:22px"><i style="width:${Math.round(x.left / x.win * 100)}%;background:${esc(colorOf(x.l))}"></i></div></div>`;
   }).join('') + `</div>`;
 
@@ -981,7 +994,7 @@ function renderPlan() {
         <div class="dot" style="background:${esc(s.color)}"></div>
         <div class="grow"><div class="name">${esc(s.name)}${s.active ? '' : ` <span class="muted">(${tr('pausiert')})</span>`}</div>
           <div class="muted">${doseText(s, s.dose)} · ${scheduleText(s)} · ${FORMS[s.form]}</div>
-          ${weekly != null ? `<div class="muted">≈ ${fmtNum(weekly)} ${esc(tr(s.unit))} / ${tr('Woche')}</div>` : ''}
+          ${weekly != null ? `<div class="muted">≈ ${fmtNum(weekly)} ${esc(tr(s.unit))} / ${tr('Woche')} (${tr('geplant')})</div>` : ''}
           ${activeDays(s.name) ? `<div class="muted">${tr('wirkt {n} Tage nach', { n: activeDays(s.name) })}</div>` : ''}
           ${s.notes ? `<div class="muted">${esc(s.notes)}</div>` : ''}</div>
         <button class="btn small" onclick="editSubstance('${s.id}')">✎</button></div>`;
@@ -1120,15 +1133,26 @@ function renderLexList() {
 
 // Estimated level curve for one substance (dialog).
 function showLevel(name) {
-  const e = lookup(name), dlg = $('#dlg');
+  const e = lookup(name), dlg = $('#dlg'), p = pkParamsOf(name);
   dlg.onclose = null; dlg.returnValue = '';
-  const now = Date.now(), logs = db.logs.filter(l => l.name === name && l.amount != null).sort((a, b) => a.time.localeCompare(b.time));
-  const lv = levelAt(name, now);
+  const now = Date.now(), doses = pkDoses(name);
+  const logs = doses.map(d => ({ time: new Date(d.tMs).toISOString() })).sort((a, b) => a.time.localeCompare(b.time));
+  const lv = levelAt(name, now), n = v => fmtNum(v, v < 10 ? 1 : 0);
+  const depot = lv && lv.state && lv.state.kind === 'depot';
+  const nowStat = !lv ? '' : depot
+    ? `<div class="stat"><div><div class="muted">${tr('Jetzt im Depot (geschätzt)')}</div><div class="v">≈ ${n(lv.state.depotMg)} mg</div></div>
+         <div><div class="muted">${tr('Freisetzung aktiv')}</div><div class="v">≈ ${n(lv.state.releaseMgPerDay)} <span style="font-size:14px">mg/${tr('Tag')}</span></div></div></div>`
+    : `<div class="stat"><div><div class="muted">${tr('Jetzt im Körper (geschätzt)')}</div><div class="v">≈ ${n(lv.v)} ${esc(tr(lv.unit))}</div></div></div>`;
+  const modelLine = p ? `<div class="muted" style="margin-top:4px">${tr('Modell')}: ${p.kind === 'depot' ? tr('Depot (Resorption geschwindigkeitsbestimmend)') : tr('Direkt (nur Elimination)')}`
+    + (p.factor && p.factor !== 1 ? ` · ${tr('Estermasse → Wirkstoff')} ×${fmtNum(p.factor, 3)} (${esc(p.active)})` : '')
+    + `</div><div class="muted">${tr('Quelle')}: ${esc(p.source)}</div>` : '';
   dlg.innerHTML = `<h3>${esc(name)}</h3>
     ${e ? `<div class="muted">${tr('Halbwertszeit')} ${esc(e.range)} · ${tr('Im Blut')}: ${bloodText(e)}${e.note ? ' · ' + esc(e.note) : ''}</div>` : `<div class="muted">${tr('Nicht im Lexikon – keine Kurve möglich.')}</div>`}
-    ${lv ? `<div class="stat"><div><div class="muted">${tr('Jetzt im Körper (geschätzt)')}</div><div class="v">≈ ${fmtNum(lv.v, lv.v < 10 ? 1 : 0)} ${esc(tr(lv.unit))}</div></div></div>
+    ${modelLine}
+    ${lv ? `${nowStat}
+      <div class="muted">${tr('Protokollierte Einnahmen')}: ${doses.length}</div>
       <div class="chart" id="lvChart"></div>
-      <div class="muted" style="margin-top:6px">${tr('Grobe Schätzung aus deinen Einträgen (einfacher Abbau ab Einnahme, Depot-Aufnahme nicht berücksichtigt).')}</div>` : e && e.h ? `<div class="muted" style="margin-top:8px">${tr('Keine Einträge mit Menge.')}</div>` : ''}
+      <div class="ix ix1" style="margin-top:8px"><div class="muted" style="color:var(--text)">${tr('Modellschätzung – kein Messwert. Vereinfachtes PK-Modell, nicht klinisch validiert. Keine medizinische Beratung.')}</div></div>` : e && e.h ? `<div class="muted" style="margin-top:8px">${tr('Keine Einträge mit Menge.')}</div>` : ''}
     <div class="actions"><button class="btn primary" onclick="$('#dlg').close()">${tr('Schließen')}</button></div>`;
   dlg.showModal();
   if (!lv) return;

@@ -283,6 +283,9 @@ Die App ist in 15 Sprachen verfügbar: Deutsch, Englisch, Spanisch, Französisch
 
 ## 10. Offene Punkte vor der Einreichung
 
+- [ ] **PK-Modell fachlich validieren** (Apotheker:in/Pharmakolog:in): Formeln, Parameter, Quellen (siehe `PK-MODELL.md`, Abschnitt Release-Gate). Erst danach `PK.MODEL_VALIDATED = true`. Bis dahin ist jede PK-Ausgabe in der App als „Modellschätzung – nicht klinisch validiert“ gekennzeichnet.
+- [ ] ~15 neue PK-Detail-Strings in die 14 Sprachdateien übersetzen (aktuell Fallback Deutsch).
+
 - [ ] Finalen Namen wählen, auf Markenrechte prüfen (DPMA, EUIPO) und im App Store suchen, ob er frei ist. Ideen: **Stackd**, **Dosr**, **Bioledger**, **Compound**, **Halflife**
 - [ ] Platzhalter in privacy.html, support.html und hier ausfüllen (Name, Anschrift, E-Mail)
 - [ ] Demo-Datensatz für Screenshots und Review erstellen (ohne echte Daten)

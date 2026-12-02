@@ -1,0 +1,303 @@
+﻿name;modelltyp;absH_h;elimH_h;terminalH_h;5x_terminalH_h;factor;wirkstoff;mwEster;quelle;offiziell_belegt
+"Testosteron Enanthat";depot;108;2;108;540;0.7200;"Testosteron";400.59;"Nieschlag/Behre, PK der Testosteronester; StatPearls NBK534853 (Resorption ~4,5 d; freies T: Elimination Minuten–~2 h)";ja
+"Testosteron Cypionat";depot;168;2;168;840;0.6990;"Testosteron";412.61;"StatPearls NBK534853 (~8 d); Wikipedia PK Testosteronester";ja
+"Testosteron Propionat";depot;20;2;20;100;0.8372;"Testosteron";344.49;"Wikipedia PK Testosteronester (~0,8 d)";ja
+"Testosteron Undecanoat";depot;504;2;504;2520;0.6315;"Testosteron";456.7;"Nebido SmPC / Aveed FDA-Label; DrugBank DB13946 (Teesamenöl ~20,9 d, Rizinusöl ~33,9 d)";ja
+"Sustanon 250";instant;;180;180;900;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Testosteron Suspension";instant;;3;3;15;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Nandrolon Decanoat";depot;144;4.3;144;720;0.6401;"Nandrolon";428.65;"Wijnand et al. 1985; Deca-Durabolin SmPC (HPRA): Freisetzung ~6 d, Nandrolon-Elimination ~4,3 h";ja
+"Nandrolon Phenylpropionat";depot;60;4.3;60;300;0.6749;"Nandrolon";406.56;"Richtwert; keine offizielle Human-PK (Analogie zu Nandrolon Decanoat)";nein
+"Trenbolon Acetat";depot;36;3;36;180;0.8655;"Trenbolon";312.4;"Richtwert; keine offizielle Human-PK";nein
+"Trenbolon Enanthat";depot;120;3;120;600;0.7068;"Trenbolon";382.54;"Richtwert; keine offizielle Human-PK";nein
+"Trenbolon Hexahydrobenzylcarbonat";depot;192;3;192;960;0.6818;"Trenbolon";396.56;"Richtwert; keine offizielle Human-PK";nein
+"Boldenon Undecylenat";depot;336;3;336;1680;0.6327;"Boldenon";452.67;"Richtwert; keine offizielle Human-PK";nein
+"Drostanolon Propionat";depot;48;3;48;240;0.8446;"Drostanolon";360.54;"Richtwert; keine offizielle Human-PK";nein
+"Drostanolon Enanthat";depot;120;3;120;600;0.7309;"Drostanolon";416.64;"Richtwert; keine offizielle Human-PK";nein
+"Methenolon Enanthat";depot;240;3;240;1200;0.7308;"Methenolon";416.64;"Richtwert; keine offizielle Human-PK";nein
+"Methenolon Acetat";instant;;5;5;25;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Oxandrolon";instant;;9.4;9.4;47;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Methandienon";instant;;4.5;4.5;23;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Oxymetholon";instant;;8.5;8.5;43;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Stanozolol";instant;;9;9;45;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Chlordehydromethyltestosteron";instant;;16;16;80;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Fluoxymesteron";instant;;9.2;9.2;46;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Mesterolon";instant;;12;12;60;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Methyltestosteron";instant;;3;3;15;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Methasteron";instant;;8.5;8.5;43;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Ostarin";instant;;24;24;120;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Ligandrol";instant;;30;30;150;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Testolon";instant;;20;20;100;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Cardarine";instant;;20;20;100;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Ibutamoren";instant;;24;24;120;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Clenbuterol";instant;;36;36;180;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Erythropoetin";instant;;24;24;120;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Somatropin";instant;;3;3;15;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Liothyronin";instant;;36;36;180;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Levothyroxin";instant;;168;168;840;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Anastrozol";instant;;46;46;230;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Letrozol";instant;;48;48;240;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Exemestan";instant;;24;24;120;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Tamoxifen";instant;;144;144;720;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Clomifen";instant;;120;120;600;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Raloxifen";instant;;28;28;140;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Cabergolin";instant;;65;65;325;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Finasterid";instant;;6;6;30;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Dutasterid";instant;;840;840;4200;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Humanes Choriongonadotropin";instant;;30;30;150;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Gonadorelin";instant;;0.4;0.4;2;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Retatrutide";instant;;144;144;720;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Semaglutid";instant;;168;168;840;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Tirzepatid";instant;;120;120;600;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Liraglutid";instant;;13;13;65;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Dulaglutid";instant;;120;120;600;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Exenatid";instant;;2.4;2.4;12;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Cagrilintid";instant;;168;168;840;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"IGF-1 LR3";instant;;24;24;120;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"CJC-1295 mit DAC";instant;;168;168;840;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"CJC-1295 ohne DAC";instant;;0.5;0.5;3;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Ipamorelin";instant;;2;2;10;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"GHRP-2";instant;;0.5;0.5;3;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"GHRP-6";instant;;0.5;0.5;3;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Hexarelin";instant;;1;1;5;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Tesamorelin";instant;;0.5;0.5;3;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Sermorelin";instant;;0.2;0.2;1;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Thymosin Alpha-1";instant;;2;2;10;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Bremelanotid";instant;;2.7;2.7;14;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Kisspeptin-10";instant;;0.5;0.5;3;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Oxytocin";instant;;0.07;0.07;0;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Tesofensin";instant;;216;216;1080;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Ibuprofen";instant;;2;2;10;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Paracetamol";instant;;2.5;2.5;13;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Diclofenac";instant;;1.5;1.5;8;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Naproxen";instant;;14;14;70;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Acetylsalicylsäure";instant;;3;3;15;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Metamizol";instant;;3;3;15;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Celecoxib";instant;;11;11;55;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Etoricoxib";instant;;22;22;110;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Tramadol";instant;;6;6;30;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Tilidin";instant;;4;4;20;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Tapentadol";instant;;4;4;20;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Codein";instant;;3;3;15;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Morphin";instant;;2.5;2.5;13;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Oxycodon";instant;;4;4;20;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Hydromorphon";instant;;2.5;2.5;13;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Fentanyl";instant;;7;7;35;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Methadon";instant;;24;24;120;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Buprenorphin";instant;;37;37;185;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Naloxon";instant;;1.25;1.25;6;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Naltrexon";instant;;13;13;65;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Loperamid";instant;;11;11;55;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Sumatriptan";instant;;2;2;10;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Alprazolam";instant;;11;11;55;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Diazepam";instant;;48;48;240;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Lorazepam";instant;;12;12;60;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Clonazepam";instant;;35;35;175;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Oxazepam";instant;;8;8;40;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Bromazepam";instant;;20;20;100;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Lormetazepam";instant;;11;11;55;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Temazepam";instant;;10;10;50;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Midazolam";instant;;2.5;2.5;13;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Etizolam";instant;;3.5;3.5;18;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Zolpidem";instant;;2.5;2.5;13;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Zopiclon";instant;;5;5;25;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Pregabalin";instant;;6;6;30;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Gabapentin";instant;;6;6;30;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Phenibut";instant;;5.3;5.3;27;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Baclofen";instant;;4;4;20;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Tizanidin";instant;;2.5;2.5;13;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Melatonin";instant;;0.75;0.75;4;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Diphenhydramin";instant;;7;7;35;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Doxylamin";instant;;10;10;50;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Promethazin";instant;;12;12;60;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Hydroxyzin";instant;;20;20;100;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Sertralin";instant;;26;26;130;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Escitalopram";instant;;30;30;150;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Citalopram";instant;;35;35;175;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Fluoxetin";instant;;120;120;600;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Paroxetin";instant;;21;21;105;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Venlafaxin";instant;;11;11;55;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Duloxetin";instant;;12;12;60;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Bupropion";instant;;21;21;105;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Mirtazapin";instant;;30;30;150;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Trazodon";instant;;7;7;35;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Amitriptylin";instant;;21;21;105;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Vortioxetin";instant;;66;66;330;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Agomelatin";instant;;1.5;1.5;8;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Quetiapin";instant;;7;7;35;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Olanzapin";instant;;33;33;165;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Risperidon";instant;;20;20;100;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Aripiprazol";instant;;75;75;375;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Haloperidol";instant;;24;24;120;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Lithium";instant;;24;24;120;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Lamotrigin";instant;;30;30;150;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Valproinsäure";instant;;12;12;60;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Carbamazepin";instant;;16;16;80;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Levetiracetam";instant;;7;7;35;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Topiramat";instant;;21;21;105;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Methylphenidat";instant;;2.5;2.5;13;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Lisdexamfetamin";instant;;11;11;55;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Dexamfetamin";instant;;10;10;50;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Atomoxetin";instant;;5;5;25;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Guanfacin";instant;;17;17;85;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Modafinil";instant;;15;15;75;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Armodafinil";instant;;15;15;75;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Propranolol";instant;;4;4;20;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Metoprolol";instant;;4;4;20;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Bisoprolol";instant;;11;11;55;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Nebivolol";instant;;10;10;50;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Amlodipin";instant;;40;40;200;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Ramipril";instant;;15;15;75;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Lisinopril";instant;;12;12;60;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Candesartan";instant;;9;9;45;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Telmisartan";instant;;24;24;120;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Valsartan";instant;;6;6;30;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Hydrochlorothiazid";instant;;10;10;50;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Spironolacton";instant;;16;16;80;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Furosemid";instant;;1.5;1.5;8;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Clonidin";instant;;12;12;60;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Doxazosin";instant;;22;22;110;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Atorvastatin";instant;;14;14;70;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Rosuvastatin";instant;;19;19;95;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Simvastatin";instant;;2;2;10;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Apixaban";instant;;12;12;60;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Rivaroxaban";instant;;7;7;35;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Clopidogrel";instant;;6;6;30;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Metformin";instant;;6;6;30;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Tadalafil";instant;;17.5;17.5;88;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Sildenafil";instant;;4;4;20;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Vardenafil";instant;;4.5;4.5;23;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Minoxidil";instant;;4.2;4.2;21;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Isotretinoin";instant;;20;20;100;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Allopurinol";instant;;15;15;75;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Amoxicillin";instant;;1.2;1.2;6;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Doxycyclin";instant;;18;18;90;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Azithromycin";instant;;68;68;340;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Ciprofloxacin";instant;;4;4;20;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Clarithromycin";instant;;4;4;20;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Cefuroxim";instant;;1.3;1.3;7;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Clindamycin";instant;;2.5;2.5;13;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Metronidazol";instant;;8;8;40;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Ivermectin";instant;;18;18;90;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Pantoprazol";instant;;1;1;5;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Omeprazol";instant;;1;1;5;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Ondansetron";instant;;4;4;20;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Domperidon";instant;;7;7;35;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Metoclopramid";instant;;5;5;25;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Dimenhydrinat";instant;;7;7;35;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Cetirizin";instant;;8;8;40;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Loratadin";instant;;8;8;40;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Desloratadin";instant;;27;27;135;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Fexofenadin";instant;;14;14;70;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Montelukast";instant;;5;5;25;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Salbutamol";instant;;5;5;25;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Prednisolon";instant;;3;3;15;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Dexamethason";instant;;4;4;20;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Hydrocortison";instant;;1.5;1.5;8;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Cannabis (THC)";instant;;30;30;150;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"CBD";instant;;30;30;150;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Kokain";instant;;1;1;5;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Heroin";instant;;2.5;2.5;13;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Speedball";instant;;2.5;2.5;13;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Amphetamin";instant;;11;11;55;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Methamphetamin";instant;;10;10;50;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"MDMA";instant;;8;8;40;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"MDA";instant;;11;11;55;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Mephedron";instant;;2.2;2.2;11;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"LSD";instant;;3.6;3.6;18;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Psilocybin";instant;;2.5;2.5;13;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"DMT";instant;;0.25;0.25;1;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Mescalin";instant;;6;6;30;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Ketamin";instant;;2.5;2.5;13;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"GHB / GBL";instant;;0.5;0.5;3;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Lachgas";instant;;0.08;0.08;0;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Dextromethorphan";instant;;4;4;20;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Kratom";instant;;24;24;120;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Nikotin";instant;;2;2;10;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Koffein";instant;;5;5;25;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Kreatin";instant;;3;3;15;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Vitamin D3";instant;;360;360;1800;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Yohimbin";instant;;0.6;0.6;3;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Ephedrin";instant;;6;6;30;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Synephrin";instant;;2;2;10;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"L-Theanin";instant;;1;1;5;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"5-HTP";instant;;3;3;15;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Beta-Carotin";instant;;144;144;720;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Vitamin B1";instant;;2;2;10;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Vitamin B2";instant;;1.1;1.1;6;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Niacin";instant;;0.75;0.75;4;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Niacinamid";instant;;4;4;20;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Biotin";instant;;15;15;75;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Folsäure";instant;;3;3;15;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Vitamin B12";instant;;144;144;720;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Vitamin C";instant;;2;2;10;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Vitamin E";instant;;44;44;220;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Vitamin K1";instant;;2;2;10;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Vitamin K2 (MK-7)";instant;;68;68;340;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Vitamin K2 (MK-4)";instant;;1.5;1.5;8;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Bor";instant;;21;21;105;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Lithiumorotat";instant;;24;24;120;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"L-Tryptophan";instant;;2.5;2.5;13;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"L-Tyrosin";instant;;2.5;2.5;13;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"L-Carnitin";instant;;15;15;75;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Acetyl-L-Carnitin";instant;;4;4;20;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Taurin";instant;;1;1;5;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"L-Citrullin";instant;;1;1;5;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"L-Arginin";instant;;1.5;1.5;8;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"L-Glutamin";instant;;1;1;5;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"HMB";instant;;2.5;2.5;13;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"N-Acetylcystein";instant;;6;6;30;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"GABA";instant;;5;5;25;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"SAMe";instant;;1.7;1.7;9;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Ketonester";instant;;1.5;1.5;8;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Nitrat";instant;;6;6;30;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Paraxanthin";instant;;3.1;3.1;16;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Theacrin";instant;;20;20;100;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Uridin";instant;;2;2;10;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Huperzin A";instant;;12;12;60;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Piracetam";instant;;5;5;25;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Phenylpiracetam";instant;;4;4;20;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Aniracetam";instant;;0.5;0.5;3;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Ginkgo biloba";instant;;6;6;30;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Kava";instant;;9;9;45;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Omega-3";instant;;60;60;300;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Coenzym Q10";instant;;33;33;165;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Alpha-Liponsäure";instant;;0.5;0.5;3;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Curcumin";instant;;6;6;30;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Resveratrol";instant;;9;9;45;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Pterostilben";instant;;1.75;1.75;9;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Quercetin";instant;;15;15;75;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Berberin";instant;;4;4;20;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Astaxanthin";instant;;18;18;90;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Glucosamin";instant;;15;15;75;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Rapamycin";instant;;62;62;310;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Acarbose";instant;;2;2;10;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"DHEA";instant;;15;15;75;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Mariendistel";instant;;6;6;30;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Phenprocoumon";instant;;150;150;750;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Warfarin";instant;;40;40;200;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Moclobemid";instant;;2;2;10;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Tranylcypromin";instant;;2.5;2.5;13;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Phenelzin";instant;;11.6;11.6;58;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Selegilin";instant;;10;10;50;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Linezolid";instant;;5;5;25;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Ayahuasca";instant;;2.5;2.5;13;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Johanniskraut";instant;;9;9;45;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Phenobarbital";instant;;100;100;500;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Clomethiazol";instant;;4;4;20;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Pethidin";instant;;3.5;3.5;18;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Clomipramin";instant;;32;32;160;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Doxepin";instant;;17;17;85;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Nortriptylin";instant;;30;30;150;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Opipramol";instant;;11;11;55;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Levomepromazin";instant;;20;20;100;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Pipamperon";instant;;17;17;85;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Chlorprothixen";instant;;10;10;50;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Esketamin";instant;;9;9;45;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Ritonavir";instant;;4;4;20;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Itraconazol";instant;;30;30;150;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Fluconazol";instant;;30;30;150;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Insulin (kurzwirksam)";instant;;1;1;5;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Insulin glargin";instant;;12;12;60;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"4-FA";instant;;8;8;40;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Buspiron";instant;;2.5;2.5;13;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein
+"Pseudoephedrin";instant;;6;6;30;1.0000;"";;"Richtwert aus substances-db.js; keine präparatespezifische Quelle";nein

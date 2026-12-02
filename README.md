@@ -24,6 +24,10 @@ All data lives only on the device (IndexedDB). No build step; the service worker
 
 `vendor/` contains pdf.js 3.11.174 (Apache-2.0, see `vendor/pdfjs-LICENSE`).
 
+## Pharmacokinetics
+
+The dose/level model lives in `pk-model.js` (flip-flop depot kinetics, ester-mass conversion, unit-safe aggregation by canonical substance key). Every output is a **model estimate**, not clinically validated (`PK.MODEL_VALIDATED === false`). Formulas, parameters, sources and limits: `PK-MODELL.md`; full parameter table: `PK-Parameter.csv`. Automated tests: `node tests/pk.test.mjs`.
+
 ## iOS app (App Store)
 
 Native wrapper with Capacitor 8 (`ios/`), see [APPSTORE.md](APPSTORE.md) section 9.
