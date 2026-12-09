@@ -67,4 +67,49 @@ approx(total, 176, 3, 'Gesamt freigesetztes Testosteron ≈ 176 mg je 250 mg Sus
 const sus = PKX.SYNTHETIC_TESTS().find(t => /sustanon/i.test(t.id));
 if (sus) { approx(sus.expected.testosteroneMgPerMl, 176, 2, 'Sustanon-Testfall: 176 mg T/ml'); }
 
+// --- 5) Massenerhaltung der TATSÄCHLICHEN weeklyRelease-Funktion ---
+// Eine einzelne 250-mg-Dosis über ein langes Fenster (gegen vollständige Freisetzung).
+// Erwartete freigesetzte Wirkstoffmasse je Ester (geschlossene Form des Depotmodells):
+//   released_i = factor_i · mgEster_i · (1 − e^(−ka_i · T))   mit mgEster_i = 250 · share_i
+const LN2 = Math.LN2;
+const comp = PK.compositeComponents('Sustanon 250');
+const doseTms = Date.parse('2026-12-01T00:00:00');
+const rangeStart = '2026-12-01', rangeEnd = '2028-02-01'; // ~14 Monate → Decanoat praktisch vollständig frei
+const T = (Date.parse(rangeEnd + 'T23:59:59') + 1 - doseTms) / 3.6e6; // Fensterlänge in Stunden
+const expectedPerEster = {}; let expectedTotal = 0, ceiling = 0;
+for (const k of comp) {
+  const mgEster = 250 * k.share, ka = LN2 / k.absH;
+  const full = k.factor * mgEster;                 // vollständige Ester→Wirkstoff-Umrechnung (Obergrenze)
+  const rel = full * (1 - Math.exp(-ka * T));       // im endlichen Fenster freigesetzt
+  expectedPerEster['Sustanon 250 · ' + k.name] = rel; expectedTotal += rel; ceiling += full;
+}
+
+const db2 = { version: 2, substances: [], logs: [
+  { id: 'x', subId: null, name: 'Sustanon 250', unit: 'mg', category: 'ped', amount: 250, time: new Date(doseTms).toISOString(), site: '', note: '' },
+], days: {}, settings: {} };
+const ex2 = PKX.buildExport(db2, { rangeStart, rangeEnd, now: Date.parse(rangeEnd + 'T00:00:00') });
+const weeks2 = ex2.weeklyRelease.actual;
+
+// (a) Alle vier Ester werden einzeln aufsummiert — pro Ester über alle Wochen = geschlossene Form.
+const perEsterSum = {};
+for (const w of weeks2) for (const [key, val] of Object.entries(w.byPreparation)) perEsterSum[key] = (perEsterSum[key] || 0) + val;
+for (const key of Object.keys(expectedPerEster)) {
+  ok(key in perEsterSum, `Ester ${key} kommt in weeklyRelease vor`);
+  approx(perEsterSum[key], expectedPerEster[key], 0.25, `Massenerhaltung Ester ${key}`);
+}
+ok(Object.keys(perEsterSum).length === 4, 'genau vier Ester-Zubereitungen, keine mehr/weniger');
+
+// (b) Gesamtmasse erhalten: Summe aller Wochen = vom Export berechnete Gesamtsumme (interne Konsistenz).
+let weeklySumT = 0;
+for (const w of weeks2) weeklySumT += w.byCompound.Testosteron || 0;
+approx(weeklySumT, ex2.activeMoietyTotals.actual.Testosteron, 0.2, 'Σ Wochen = activeMoietyTotals (keine Masse verloren)');
+
+// (c) Physikalische Erhaltung: freigesetzter Wirkstoff ≈ eingesetzte Estermasse·Faktor (≈176 mg je 250 mg).
+approx(weeklySumT, expectedTotal, 0.3, 'Σ weeklyRelease = geschlossene Form der Depotfreisetzung');
+// Obergrenze = vollständige Ester→Wirkstoff-Umrechnung (176,19 mg; Deklaration „176 mg T/ml" gerundet).
+approx(ceiling, 176.19, 0.05, 'Estermassen-Obergrenze = 176,19 mg Testosteron je 250 mg');
+approx(expectedTotal, ceiling, 1.0, 'im langen Fenster nahezu vollständige Freisetzung (≈ Obergrenze)');
+// Massenerhaltung: es wird nie mehr Wirkstoff freigesetzt als eingesetzte Estermasse·Faktor hergibt.
+ok(weeklySumT <= ceiling + 0.05, `freigesetzte Masse (${weeklySumT.toFixed(2)}) überschreitet die Obergrenze (${ceiling.toFixed(2)}) nicht`);
+
 console.log(`Sustanon-Regressionstest OK — ${pass} Zusicherungen bestanden`);
