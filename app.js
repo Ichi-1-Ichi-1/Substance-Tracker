@@ -257,7 +257,7 @@ function levelAt(name, t) {
 // Kurzanzeige für die Tagesliste, modelltyp-abhängig und als Schätzung gekennzeichnet.
 function pkShort(lv) {
   const n = v => fmtNum(v, v < 10 ? 1 : 0), st = lv.state;
-  if (st && st.kind === 'depot') {
+  if (st && (st.kind === 'depot' || st.kind === 'composite')) {
     const r = st.releaseMgPerDay;
     return `≈ ${n(st.depotMg)} mg ${tr('im Depot')}${r != null ? ` · ${tr('Freisetzung')} ≈ ${n(r)} mg/${tr('Tag')}` : ''} · ${tr('geschätzt')}`;
   }
@@ -1138,13 +1138,18 @@ function showLevel(name) {
   const now = Date.now(), doses = pkDoses(name);
   const logs = doses.map(d => ({ time: new Date(d.tMs).toISOString() })).sort((a, b) => a.time.localeCompare(b.time));
   const lv = levelAt(name, now), n = v => fmtNum(v, v < 10 ? 1 : 0);
-  const depot = lv && lv.state && lv.state.kind === 'depot';
+  const depot = lv && lv.state && (lv.state.kind === 'depot' || lv.state.kind === 'composite');
   const nowStat = !lv ? '' : depot
     ? `<div class="stat"><div><div class="muted">${tr('Jetzt im Depot (geschätzt)')}</div><div class="v">≈ ${n(lv.state.depotMg)} mg</div></div>
          <div><div class="muted">${tr('Freisetzung aktiv')}</div><div class="v">≈ ${n(lv.state.releaseMgPerDay)} <span style="font-size:14px">mg/${tr('Tag')}</span></div></div></div>`
     : `<div class="stat"><div><div class="muted">${tr('Jetzt im Körper (geschätzt)')}</div><div class="v">≈ ${n(lv.v)} ${esc(tr(lv.unit))}</div></div></div>`;
-  const modelLine = p ? `<div class="muted" style="margin-top:4px">${tr('Modell')}: ${p.kind === 'depot' ? tr('Depot (Resorption geschwindigkeitsbestimmend)') : tr('Direkt (nur Elimination)')}`
-    + (p.factor && p.factor !== 1 ? ` · ${tr('Estermasse → Wirkstoff')} ×${fmtNum(p.factor, 3)} (${esc(p.active)})` : '')
+  const modelType = !p ? '' : p.kind === 'composite' ? tr('Mischpräparat: {n} Ester, je mit eigener Depot-Kinetik', { n: (p.components || []).length })
+    : p.kind === 'depot' ? tr('Depot (Resorption geschwindigkeitsbestimmend)') : tr('Direkt (nur Elimination)');
+  const esterLine = p && p.kind === 'composite'
+    ? (p.components || []).map(k => `${esc(k.name)} ×${fmtNum(k.factor, 3)}`).join(' · ')
+    : (p && p.factor && p.factor !== 1 ? `${tr('Estermasse → Wirkstoff')} ×${fmtNum(p.factor, 3)} (${esc(p.active)})` : '');
+  const modelLine = p ? `<div class="muted" style="margin-top:4px">${tr('Modell')}: ${modelType}`
+    + (esterLine ? ` · ${esterLine}` : '')
     + `</div><div class="muted">${tr('Quelle')}: ${esc(p.source)}${p.estimated ? ' · ⚠️ ' + tr('unvalidierter Modellparameter') : ''}</div>` : '';
   dlg.innerHTML = `<h3>${esc(name)}</h3>
     ${e ? `<div class="muted">${tr('Halbwertszeit')} ${esc(e.range)} · ${tr('Im Blut')}: ${bloodText(e)}${e.note ? ' · ' + esc(e.note) : ''}</div>` : `<div class="muted">${tr('Nicht im Lexikon – keine Kurve möglich.')}</div>`}

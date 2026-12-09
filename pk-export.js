@@ -9,19 +9,18 @@
   const PK = root.PK || (typeof require !== 'undefined' ? require('./pk-model.js') : null);
   const LN2 = Math.LN2;
 
-  // Sustanon-250-Zusammensetzung (UK SmPC medicines.org.uk/emc/product/5373; NZ-Datenblatt).
-  // 250 mg Ester/ml = 176 mg Testosteron/ml. absH je Ester sind Richtwerte (keine offizielle Einzel-PK).
-  const MW_T = 288.42;
-  const SUSTANON = {
-    labelMgPerMl: 250, testosteronePerMl: 176,
-    source: 'Sustanon 250 SmPC (medicines.org.uk/emc/product/5373); NZ-Datenblatt (medsafe.govt.nz) — 30/60/60/100 mg/ml, 176 mg Testosteron/ml',
-    esters: [
-      { name: 'Testosteron Propionat',        mgPer250: 30,  absH: 20,  mwEster: 344.49 },
-      { name: 'Testosteron Phenylpropionat',  mgPer250: 60,  absH: 40,  mwEster: 420.57 },
-      { name: 'Testosteron Isocaproat',       mgPer250: 60,  absH: 96,  mwEster: 386.57 },
-      { name: 'Testosteron Decanoat',         mgPer250: 100, absH: 168, mwEster: 442.66 },
-    ].map(e => ({ ...e, factor: MW_T / e.mwEster, mgTestosteronPer250: +(e.mgPer250 * MW_T / e.mwEster).toFixed(2), absH_note: 'Richtwert, keine offizielle Einzel-Ester-PK' })),
-  };
+  // Sustanon-250-Zusammensetzung. EINZIGE Datenquelle ist das Kernmodell (PK.COMPOSITES),
+  // damit App-Berechnung und Export niemals auseinanderlaufen. Hier nur Darstellungsfelder.
+  const MW_T = (PK && PK.MW && PK.MW.Testosteron) || 288.42;
+  const _coreSus = PK && PK.COMPOSITES && PK.COMPOSITES['Sustanon 250'];
+  const SUSTANON = _coreSus ? {
+    labelMgPerMl: _coreSus.labelMgPerMl,
+    testosteronePerMl: +_coreSus.esters.reduce((a, e) => a + e.mgPerMl * MW_T / e.mwEster, 0).toFixed(0),
+    source: _coreSus.source,
+    esters: _coreSus.esters.map(e => ({ name: e.name, mgPer250: e.mgPerMl, absH: e.absH, mwEster: e.mwEster,
+      factor: MW_T / e.mwEster, mgTestosteronPer250: +(e.mgPerMl * MW_T / e.mwEster).toFixed(2),
+      absH_note: 'Richtwert, keine offizielle Einzel-Ester-PK' })),
+  } : { labelMgPerMl: 250, testosteronePerMl: 176, source: 'Sustanon 250 SmPC', esters: [] };
 
   // Lexikon-Auflösung (eigenständig, damit in Node nutzbar).
   const normName = t => String(t || '').toLowerCase().replace(/\(.*?\)/g, ' ').replace(/[^a-z0-9äöüß+.-]+/g, ' ').trim();
@@ -56,18 +55,14 @@
     return name;
   }
 
-  // Zusammengesetzte Präparate: in Einzel-Ester mit individuellen Depot-Parametern aufspalten.
-  const COMPOSITES = { 'Sustanon 250': SUSTANON };
-  function sustanonEsterParams(e) {
-    return { name: 'Sustanon 250 · ' + e.name, kind: 'depot', absH: e.absH, elimH: 2, F: 1,
-      active: 'Testosteron', mwActive: MW_T, mwEster: e.mwEster, factor: e.factor, terminalH: e.absH,
-      source: SUSTANON.source + ' — absH je Ester: Richtwert (keine offizielle Einzel-PK)', sourced: false, estimated: true };
-  }
   // Eine Dosis -> ein oder mehrere Modell-Ströme ({ key, params, dose }).
+  // Mischpräparate werden über das KERNMODELL (PK.compositeComponents) in Einzel-Ester
+  // aufgespalten – exakt dieselbe Logik und dieselben Parameter wie die App-Berechnung.
   function streamsForDose(lookup, name, amount, unit, tMs) {
-    const canon = canonical(lookup, name), comp = COMPOSITES[canon];
-    if (comp) return comp.esters.map(e => ({ key: 'Sustanon 250 · ' + e.name, params: sustanonEsterParams(e),
-      dose: { amount: amount * e.mgPer250 / comp.labelMgPerMl, unit, tMs } }));
+    const canon = canonical(lookup, name);
+    const comps = PK && PK.compositeComponents ? PK.compositeComponents(canon) : null;
+    if (comps) return comps.map(k => ({ key: canon + ' · ' + k.name, params: k,
+      dose: { amount: amount == null ? null : amount * k.share, unit, tMs } }));
     return [{ key: canon, params: PK.paramsFor(lookup(name)), dose: { amount, unit, tMs } }];
   }
 
