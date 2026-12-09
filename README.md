@@ -26,7 +26,7 @@ All data lives only on the device (IndexedDB). No build step; the service worker
 
 ## Pharmacokinetics
 
-The dose/level model lives in `pk-model.js` (flip-flop depot kinetics, ester-mass conversion, unit-safe aggregation by canonical substance key). Every output is a **model estimate**, not clinically validated (`PK.MODEL_VALIDATED === false`). Formulas, parameters, sources and limits: `PK-MODELL.md`; full parameter table: `PK-Parameter.csv`. Automated tests: `node tests/pk.test.mjs`.
+The dose/level model lives in `pk-model.js` (flip-flop depot kinetics, ester-mass conversion, unit-safe aggregation by canonical substance key). Every output is a **model estimate**, not clinically validated (`PK.MODEL_VALIDATED === false`). Formulas, parameters, sources and limits: `PK-MODELL.md`; full parameter table: `PK-Parameter.csv`. Automated tests: `node tests/pk.test.mjs` and `node tests/pk-export.test.mjs`. Extended analysis export (`pk-export.js`, in-app Mehr → „PK-Analyse (JSON)“): injection history, parameters+sources, ester masses/factors, Sustanon split, formulas, daily remaining per ester, weekly active release, Testosterone-total vs. Nandrolone, actual vs. planned, embedded calc source, synthetic test cases.
 
 ## iOS app (App Store)
 

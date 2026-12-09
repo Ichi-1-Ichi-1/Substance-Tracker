@@ -1315,6 +1315,7 @@ function renderMore() {
         <button class="btn primary" onclick="exportJson()">${tr('Backup sichern')}</button>
         <button class="btn" onclick="$('#importFile').click()">${tr('Backup laden')}</button>
         <button class="btn" onclick="exportCsv()">${tr('Einträge als CSV')}</button>
+        <button class="btn" onclick="exportPkAnalysis()">${tr('PK-Analyse (JSON)')}</button>
         <input type="file" id="importFile" accept="application/json,.json" style="display:none" onchange="importJson(this.files[0])">
       </div></div>
     ${NATIVE ? (() => { const r = prefGet('halbwert-reminder', { on: false, time: '09:00' }); return `<h2>${tr('Erinnerungen & Sicherheit')}</h2><div class="card">
@@ -1373,6 +1374,18 @@ function exportCsv() {
   }
   shareOrDownload(`tracker-${todayKey()}.csv`, new Blob(['﻿' + lines.join('\n')], { type: 'text/csv' }));
 }
+// Erweiterter PK-Analyse-Export (Modellschätzung): Historie, Parameter+Quellen, Ester,
+// Sustanon-Aufschlüsselung, Formeln, tägliche Restmengen, wöchentliche Freisetzung,
+// Testosteron/Nandrolon getrennt, tatsächlich vs. geplant, Quellcode, synthetische Testfälle.
+async function exportPkAnalysis() {
+  if (!window.PKExport) { toast(tr('PK-Modul nicht geladen')); return; }
+  toast(tr('PK-Analyse wird erstellt …'));
+  const sourceCode = {};
+  for (const f of ['pk-model.js', 'pk-export.js']) { try { sourceCode[f] = await (await fetch(f)).text(); } catch (e) {} }
+  const out = window.PKExport.buildExport(db, { sourceCode: Object.keys(sourceCode).length ? sourceCode : undefined });
+  await shareOrDownload(`pk-analyse-${todayKey()}.json`, new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' }));
+}
+
 async function importJson(file) {
   if (!file) return;
   try {
