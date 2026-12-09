@@ -46,8 +46,8 @@
       source: 'StatPearls NBK534853 (~8 d); Wikipedia PK Testosteronester' },
     'Testosteron Propionat': { kind: 'depot', absH: 20,  elimH: 2,   active: 'Testosteron', mwEster: 344.49, sourced: true,
       source: 'Wikipedia PK Testosteronester (~0,8 d)' },
-    'Testosteron Undecanoat':{ kind: 'depot', absH: 504, elimH: 2,   active: 'Testosteron', mwEster: 456.70, sourced: true,
-      source: 'Nebido SmPC / Aveed FDA-Label; DrugBank DB13946 (Teesamenöl ~20,9 d, Rizinusöl ~33,9 d)' },
+    'Testosteron Undecanoat':{ kind: 'depot', absH: 814, elimH: 2,   active: 'Testosteron', mwEster: 456.70, sourced: true,
+      source: 'Nebido (Rizinusöl) terminale HWZ ~33,9 d (Behre/Nieschlag 1999; DrugBank DB13946). Hinweis: ältere Teesamenöl-Formulierung ~20,9 d. SmPC Abschnitt 5.2 beim Validierungs-Gate final gegenprüfen.' },
     'Nandrolon Decanoat':    { kind: 'depot', absH: 144, elimH: 4.3, active: 'Nandrolon',   mwEster: 428.65, sourced: true,
       source: 'Wijnand et al. 1985; Deca-Durabolin SmPC (HPRA): Freisetzung ~6 d, Nandrolon-Elimination ~4,3 h' },
     'Nandrolon Phenylpropionat':{ kind: 'depot', absH: 60, elimH: 4.3, active: 'Nandrolon', mwEster: 406.56, sourced: false,
@@ -92,7 +92,7 @@
       return {
         name: entry.name, kind: o.kind, absH: o.absH, elimH: o.elimH, F: o.F ?? 1,
         active: o.active, mwActive, mwEster: o.mwEster, factor,
-        source: o.source, sourced: !!o.sourced, validated: MODEL_VALIDATED,
+        source: o.source, sourced: !!o.sourced, validated: MODEL_VALIDATED, estimated: !o.sourced,
         terminalH: o.kind === 'depot' ? o.absH : o.elimH,
       };
     }
@@ -101,7 +101,7 @@
       name: entry.name, kind: 'instant', absH: null, elimH: entry.h, F: 1,
       active: null, mwActive: null, mwEster: null, factor: 1,
       source: 'Richtwert aus substances-db.js; keine präparatespezifische Quelle', sourced: false,
-      validated: MODEL_VALIDATED, terminalH: entry.h,
+      validated: MODEL_VALIDATED, estimated: true, terminalH: entry.h,
     };
   }
 

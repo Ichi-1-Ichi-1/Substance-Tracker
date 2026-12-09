@@ -1145,7 +1145,7 @@ function showLevel(name) {
     : `<div class="stat"><div><div class="muted">${tr('Jetzt im Körper (geschätzt)')}</div><div class="v">≈ ${n(lv.v)} ${esc(tr(lv.unit))}</div></div></div>`;
   const modelLine = p ? `<div class="muted" style="margin-top:4px">${tr('Modell')}: ${p.kind === 'depot' ? tr('Depot (Resorption geschwindigkeitsbestimmend)') : tr('Direkt (nur Elimination)')}`
     + (p.factor && p.factor !== 1 ? ` · ${tr('Estermasse → Wirkstoff')} ×${fmtNum(p.factor, 3)} (${esc(p.active)})` : '')
-    + `</div><div class="muted">${tr('Quelle')}: ${esc(p.source)}</div>` : '';
+    + `</div><div class="muted">${tr('Quelle')}: ${esc(p.source)}${p.estimated ? ' · ⚠️ ' + tr('unvalidierter Modellparameter') : ''}</div>` : '';
   dlg.innerHTML = `<h3>${esc(name)}</h3>
     ${e ? `<div class="muted">${tr('Halbwertszeit')} ${esc(e.range)} · ${tr('Im Blut')}: ${bloodText(e)}${e.note ? ' · ' + esc(e.note) : ''}</div>` : `<div class="muted">${tr('Nicht im Lexikon – keine Kurve möglich.')}</div>`}
     ${modelLine}

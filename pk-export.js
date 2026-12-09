@@ -56,6 +56,21 @@
     return name;
   }
 
+  // Zusammengesetzte Präparate: in Einzel-Ester mit individuellen Depot-Parametern aufspalten.
+  const COMPOSITES = { 'Sustanon 250': SUSTANON };
+  function sustanonEsterParams(e) {
+    return { name: 'Sustanon 250 · ' + e.name, kind: 'depot', absH: e.absH, elimH: 2, F: 1,
+      active: 'Testosteron', mwActive: MW_T, mwEster: e.mwEster, factor: e.factor, terminalH: e.absH,
+      source: SUSTANON.source + ' — absH je Ester: Richtwert (keine offizielle Einzel-PK)', sourced: false, estimated: true };
+  }
+  // Eine Dosis -> ein oder mehrere Modell-Ströme ({ key, params, dose }).
+  function streamsForDose(lookup, name, amount, unit, tMs) {
+    const canon = canonical(lookup, name), comp = COMPOSITES[canon];
+    if (comp) return comp.esters.map(e => ({ key: 'Sustanon 250 · ' + e.name, params: sustanonEsterParams(e),
+      dose: { amount: amount * e.mgPer250 / comp.labelMgPerMl, unit, tMs } }));
+    return [{ key: canon, params: PK.paramsFor(lookup(name)), dose: { amount, unit, tMs } }];
+  }
+
   // Aktiv freigesetzte Wirkstoffmasse (mg) im Intervall [t0,t1] — exakt aus dem Depot-/Instant-Modell.
   function releasedActiveMg(doses, p, t0, t1) {
     let v = 0;
@@ -109,7 +124,8 @@
     const substances = lex.map(e => { const p = PK.paramsFor(e); if (!p) return null;
       return { name: e.name, category: e.cat, range: e.range, modelType: p.kind, absH: p.absH, elimH: p.elimH,
         terminalH: p.terminalH, inBloodHours: PK.inBloodHours(p), factor: +p.factor.toFixed(6),
-        activeMoiety: p.active, mwActive: p.mwActive, mwEster: p.mwEster, source: p.source, officiallySourced: p.sourced };
+        activeMoiety: p.active, mwActive: p.mwActive, mwEster: p.mwEster, source: p.source, officiallySourced: p.sourced,
+        estimated: !!p.estimated, parameterStatus: p.sourced ? 'belegt (Quelle hinterlegt)' : 'unvalidierte Modellschätzung' };
     }).filter(Boolean);
 
     // Injektionshistorie (tatsächlich protokolliert).
@@ -117,12 +133,13 @@
       name: l.name, canonicalKey: canonical(lookup, l.name), amount: l.amount, unit: l.unit,
       amountMg: PK.massToMg(l.amount, l.unit), category: l.category }));
 
-    // Dosen je Wirkstoff-Schlüssel (tatsächlich + geplant getrennt).
+    // Dosen je Wirkstoff-Schlüssel (tatsächlich + geplant getrennt); Composites in Ester aufgespalten.
     const actualByKey = {}, planByKey = {}, keyMeta = {};
-    for (const l of logs) { const key = canonical(lookup, l.name); (actualByKey[key] ||= []).push({ amount: l.amount, unit: l.unit, tMs: Date.parse(l.time) });
-      keyMeta[key] ||= PK.paramsFor(lookup(l.name)); }
-    for (const sub of (db.substances || [])) { if (sub.mode === 'asneeded') continue; const key = canonical(lookup, sub.name);
-      (planByKey[key] ||= []).push(...expandPlan(sub, t0, t1)); keyMeta[key] ||= PK.paramsFor(lookup(sub.name)); }
+    const addDose = (target, name, amount, unit, tMs) => { for (const st of streamsForDose(lookup, name, amount, unit, tMs)) {
+      if (!st.params) continue; (target[st.key] ||= []).push(st.dose); keyMeta[st.key] = st.params; } };
+    for (const l of logs) addDose(actualByKey, l.name, l.amount, l.unit, Date.parse(l.time));
+    for (const sub of (db.substances || [])) { if (sub.mode === 'asneeded') continue;
+      for (const ev of expandPlan(sub, t0, t1)) addDose(planByKey, sub.name, ev.amount, ev.unit, ev.tMs); }
 
     // Tägliche Depot-Restmenge je Ester (Depot-Zubereitungen) über den Zeitraum — tatsächlich.
     const perEsterDaily = {};

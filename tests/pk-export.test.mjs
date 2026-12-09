@@ -68,4 +68,24 @@ assert.ok(exp.activeMoietyTotals.planned.Nandrolon > 0, 'Nandrolon separat'); pa
 // Sustanon vier Ester
 assert.equal(exp.sustanon250.esters.length, 4); pass++;
 
+// --- Sustanon-Korrektur: KEIN Instant/Faktor-1 mehr, sondern 4 Depot-Ester ---
+{
+  const sdb = { substances: [], logs: [{ name: 'Sustanon 250', amount: 250, unit: 'mg', time: '2026-12-01T09:00:00', category: 'ped' }] };
+  const e = PKX.buildExport(sdb, { now: Date.parse('2026-12-20T12:00:00'), rangeStart: '2026-12-01', rangeEnd: '2027-06-30' });
+  const preps = new Set(); e.weeklyRelease.actual.forEach(w => Object.keys(w.byPreparation).forEach(k => preps.add(k)));
+  // vier Ester-Ströme statt eines Instant-'Sustanon 250'
+  for (const nm of ['Testosteron Propionat','Testosteron Phenylpropionat','Testosteron Isocaproat','Testosteron Decanoat'])
+    assert.ok([...preps].some(k => k.includes(nm)), 'Sustanon-Ester fehlt: ' + nm), pass++;
+  assert.ok(![...preps].some(k => k === 'Sustanon 250'), 'Sustanon darf nicht als ein Instant-Strom auftauchen'); pass++;
+  // alles unter Wirkstoff Testosteron, nichts unter einem Faktor-1-Rohnamen
+  e.weeklyRelease.actual.forEach(w => { if (Object.keys(w.byCompound).length) { assert.ok('Testosteron' in w.byCompound); assert.ok(!('Sustanon 250' in w.byCompound)); } });
+  pass++;
+  // Gesamt freigesetztes Testosteron über langen Zeitraum ≈ 176 mg je 250 mg Sustanon (Summe Ester·factor)
+  const totalT = e.weeklyRelease.actual.reduce((a, w) => a + (w.byCompound.Testosteron || 0), 0);
+  const expectedT = PKX.SUSTANON.esters.reduce((a, es) => a + es.mgPer250 * es.factor, 0); // ≈176
+  approx(totalT, expectedT, 1.0, 'Sustanon freigesetztes Testosteron ≈ 176 mg'); // 6 Monate ~ praktisch vollständig frei
+  // daily-remaining enthält die vier Depot-Ester
+  for (const nm of ['Testosteron Decanoat']) assert.ok(Object.keys(e.perEsterDailyRemaining).some(k => k.includes(nm)), 'Depotreihe Ester'); pass++;
+}
+
 console.log(`PK-Export-Tests OK — ${pass} Zusicherungen bestanden`);
