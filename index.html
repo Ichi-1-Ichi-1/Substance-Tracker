@@ -155,6 +155,13 @@
   .ck svg { width: 15px; height: 15px; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chip { border: 1px solid var(--border); background: var(--chip); color: var(--text); border-radius: 999px; padding: 8px 14px; font-size: 14px; font-weight: 550; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; font-family: inherit; }
+  .sugg { display: flex; flex-direction: column; margin-top: 6px; border-radius: var(--r-sm); overflow: hidden; border: 1px solid var(--border); background: var(--card2); }
+  .sugg:empty { display: none; }
+  .sg { display: flex; align-items: baseline; gap: 10px; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--border); color: var(--text); padding: 11px 12px; font: inherit; cursor: pointer; }
+  .sg:first-child { border-top: 0; }
+  .sg:active { background: var(--sel); }
+  .sg .name { flex: 1; min-width: 0; }
+  .chip .mono { font-size: 11px; }
   .chip.on { background: var(--pill); color: var(--pill-text); border-color: transparent; font-weight: 700; }
 
   /* ---------- Alerts ---------- */

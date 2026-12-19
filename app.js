@@ -506,8 +506,10 @@ async function renderDay() {
 
   // ---- Logged ----
   const quick = db.substances.filter((s, i, all) => s.active && !due.some(d => d.name === s.name) && all.findIndex(x => x.active && x.name === s.name) === i);
+  recentFree = pastFree().filter(r => !db.substances.some(s => s.name.toLowerCase() === r.l.name.toLowerCase())).slice(0, 6).map(r => presetOf(r.l));
   html += `<div class="card" id="sLog">${cardHead('plus', tr('Eingetragen'), logs.length || '')}${logs.map(logRow).join('')}
     <div class="chips">${quick.map(s => `<button class="chip" onclick="editLog(null,'${s.id}')"><i class="dot" style="background:${esc(s.color)}"></i>${esc(s.name)}</button>`).join('')}
+    ${recentFree.map((p, i) => `<button class="chip" onclick="editLog(null,null,recentFree[${i}])"><i class="dot" style="background:${esc(colorOf(p))}"></i>${esc(p.name)}${p.amount != null ? ` <span class="mono">${fmtNum(p.amount)} ${esc(tr(p.unit))}</span>` : ''}</button>`).join('')}
     <button class="chip on" onclick="editLog()">＋ ${tr('Anderes eintragen')}</button></div></div>`;
 
   // ---- Nutrition ----
@@ -603,6 +605,23 @@ function quickLog(subId) {
     : tr('{name} eingetragen', { name: s.name }) + (site && s.form === 'inj' ? ' – ' + tr('Stelle') + ': ' + tr(site) : ''));
 }
 
+// Things logged before without a plan item, ranked by use count weighted by recency (one entry per name, latest spelling/dose).
+function pastFree() {
+  const m = new Map(), now = Date.now();
+  for (const l of db.logs) {
+    if (l.subId && subById(l.subId)) continue;
+    const key = String(l.name || '').trim().toLowerCase();
+    if (!key) continue;
+    const r = m.get(key) || { n: 0, l };
+    r.n++; if (l.time >= r.l.time) r.l = l;
+    m.set(key, r);
+  }
+  return [...m.values()].map(r => ({ ...r, score: r.n / (1 + Math.max(0, now - new Date(r.l.time)) / (30 * 864e5)) }))
+    .sort((a, b) => b.score - a.score);
+}
+const presetOf = l => ({ name: l.name, category: l.category, amount: l.amount, unit: l.unit });
+let recentFree = [];
+
 function editLog(id, presetSub, preset) {
   const l = id ? db.logs.find(x => x.id === id) : null;
   const s0 = l ? subById(l.subId) : subById(presetSub);
@@ -615,15 +634,15 @@ function editLog(id, presetSub, preset) {
       ${Object.entries(CATS).map(([c, t]) => { const list = db.substances.filter(s => s.category === c); return list.length ? `<optgroup label="${t}">${list.map(s => `<option value="${s.id}" ${s0 && s.id === s0.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</optgroup>` : ''; }).join('')}
     </select>
     <div id="freeBox">
-      <label>${tr('Name')}</label><input name="name" list="pastNames" autocomplete="off" value="${esc(l && free ? l.name : preset ? preset.name : '')}" placeholder="${tr('z. B. Ibuprofen, Alkohol, …')}">
+      <label>${tr('Name')}</label><input name="name" autocomplete="off" autocorrect="off" value="${esc(l && free ? l.name : preset ? preset.name : '')}" placeholder="${tr('z. B. Ibuprofen, Alkohol, …')}">
+      <div class="sugg" id="sugg"></div>
       <div class="muted" id="lexHint" style="margin-top:4px"></div>
-      <datalist id="pastNames">${[...new Set([...db.logs.filter(x => !x.subId).map(x => x.name).sort(), ...LEX.map(e => e.name)])].map(n => `<option value="${esc(n)}">`).join('')}</datalist>
       <label>${tr('Kategorie')}</label><select name="category">${Object.entries(CATS).map(([c, t]) => `<option value="${c}" ${(l ? l.category : preset ? preset.category : 'rec') === c ? 'selected' : ''}>${t}</option>`).join('')}</select>
     </div>
     <div id="ixBox" style="margin-top:10px"></div>
     <div class="grid2">
-      <div><label>${tr('Menge (optional)')}</label><input name="amount" inputmode="decimal" value="${l ? l.amount ?? '' : s0 ? s0.dose : ''}"></div>
-      <div><label>${tr('Einheit')}</label><select name="unit">${UNITS.map(u => `<option value="${u}" ${(l ? l.unit : s0 ? s0.unit : 'mg') === u ? 'selected' : ''}>${tr(u)}</option>`).join('')}</select></div>
+      <div><label>${tr('Menge (optional)')}</label><input name="amount" inputmode="decimal" value="${l ? l.amount ?? '' : s0 ? s0.dose : preset && preset.amount != null ? preset.amount : ''}"></div>
+      <div><label>${tr('Einheit')}</label><select name="unit">${UNITS.map(u => `<option value="${u}" ${(l ? l.unit : s0 ? s0.unit : preset && preset.unit ? preset.unit : 'mg') === u ? 'selected' : ''}>${tr(u)}</option>`).join('')}</select></div>
     </div>
     <label>${tr('Zeitpunkt')}</label><input name="time" type="datetime-local" value="${l ? l.time : nowOn(curDay)}">
     <label>${tr('Injektionsstelle')}</label>
@@ -645,6 +664,32 @@ function editLog(id, presetSub, preset) {
   // Picking a name used before fills in its last category and unit; known substances show their half-life.
   const hint = () => { const e = lookup(f.name.value); $('#lexHint').textContent = e ? `${e.name}: ${tr('Halbwertszeit')} ${e.range} · ${tr('Im Blut')}: ${bloodText(e)}` : ''; };
   f.name.addEventListener('input', hint); hint();
+  // Suggestions: own past entries first (with last dose), then lexicon matches.
+  const past = pastFree(), sugg = $('#sugg');
+  let picks = [];
+  const showSugg = () => {
+    const q = f.name.value.trim().toLowerCase();
+    const own = past.filter(r => !q || r.l.name.toLowerCase().includes(q)).filter(r => r.l.name.toLowerCase() !== q).slice(0, q ? 5 : 8);
+    const ownKeys = new Set(past.map(r => normName(r.l.name)));
+    const lex = q.length < 2 ? [] : LEX.filter(e => !ownKeys.has(normName(e.name)) && [e.name, ...e.aliases].some(a => a.toLowerCase().includes(q)))
+      .sort((a, b) => (b.name.toLowerCase().startsWith(q) - a.name.toLowerCase().startsWith(q)) || a.name.localeCompare(b.name)).slice(0, 4);
+    picks = [...own.map(r => presetOf(r.l)), ...lex.map(e => ({ name: e.name, category: e.cat }))];
+    sugg.innerHTML = picks.map((p, i) => { const r = own[i];
+      return `<button type="button" class="sg" data-i="${i}"><span class="name">${esc(p.name)}</span>
+        <span class="mono">${r ? `${p.amount != null ? fmtNum(p.amount) + ' ' + esc(tr(p.unit)) + ' · ' : ''}${r.n}×` : `${CATS[p.category] || ''} · ${tr('Lexikon')}`}</span></button>`; }).join('');
+  };
+  const pick = p => {
+    f.name.value = p.name; f.category.value = p.category || f.category.value;
+    if (p.unit) f.unit.value = p.unit;
+    if (p.amount != null) f.amount.value = p.amount;
+    sugg.innerHTML = ''; hint(); ixCheck();
+  };
+  sugg.addEventListener('pointerdown', e => e.preventDefault()); // keep focus so the tap lands
+  sugg.addEventListener('click', e => { const b = e.target.closest('.sg'); if (b) pick(picks[+b.dataset.i]); });
+  f.name.addEventListener('input', showSugg);
+  f.name.addEventListener('focus', showSugg);
+  f.name.addEventListener('blur', () => setTimeout(() => { sugg.innerHTML = ''; }, 150));
+  if (!l && !preset && !f.subId.value) showSugg();
   const ixCheck = () => {
     const s = subById(f.subId.value), name = s ? s.name : f.name.value.trim(), t = new Date(f.time.value).getTime();
     if (!name || !isFinite(t)) { $('#ixBox').innerHTML = ''; return; }
