@@ -147,6 +147,17 @@ function fmtDur(h) {
 }
 const MOODS = [['😫', tr('Mies')], ['😣', tr('Schlecht')], ['😕', tr('Mäßig')], ['😐', tr('Okay')], ['🙂', tr('Gut')], ['😄', tr('Super')]];
 
+// Own mood icons (0 = awful … 5 = great): rounded-square head, line style matching the app icons.
+const MOOD_SVG = [
+  '<path d="M7.5 8.6l3 1.4M16.5 8.6l-3 1.4"/><circle cx="9" cy="11.6" r=".9" fill="currentColor" stroke="none"/><circle cx="15" cy="11.6" r=".9" fill="currentColor" stroke="none"/><path d="M8.2 17.4c1.9-2.6 5.7-2.6 7.6 0"/>',
+  '<circle cx="9" cy="10.4" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="10.4" r="1" fill="currentColor" stroke="none"/><path d="M8.8 16.4c1.7-1.7 4.7-1.7 6.4 0"/>',
+  '<circle cx="9" cy="10.4" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="10.4" r="1" fill="currentColor" stroke="none"/><path d="M9 15.9l6-1.1"/>',
+  '<circle cx="9" cy="10.4" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="10.4" r="1" fill="currentColor" stroke="none"/><path d="M9 15.2h6"/>',
+  '<circle cx="9" cy="10.4" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="10.4" r="1" fill="currentColor" stroke="none"/><path d="M8.6 14.4c1.8 2.1 5 2.1 6.8 0"/>',
+  '<path d="M7.6 10.8c.7-1.4 2.3-1.4 3 0M13.4 10.8c.7-1.4 2.3-1.4 3 0"/><path d="M8 13.8h8c0 2.6-1.8 4.2-4 4.2s-4-1.6-4-4.2Z" fill="currentColor" fill-opacity=".18"/>',
+];
+const moodIcon = i => `<svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="7"/>${MOOD_SVG[Math.max(0, Math.min(5, Math.round(i)))]}</svg>`;
+
 // ---------- Helpers ----------
 const $ = s => document.querySelector(s);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -163,7 +174,7 @@ const fmtTime = iso => iso.slice(11, 16);
 const moodColor = i => `var(--m${Math.max(0, Math.min(5, Math.round(i)))})`;
 // Small line icons for card headers.
 const ICON = Object.fromEntries(Object.entries({
-  mood: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.2 1.8 3.5 1.8 3.5-1.8 3.5-1.8M9 9.5h.01M15 9.5h.01"/>',
+  mood: '<rect x="3" y="3" width="18" height="18" rx="7"/><path d="M8.6 14.4c1.8 2.1 5 2.1 6.8 0M9 10.4h.01M15 10.4h.01"/>',
   check: '<circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.3 2.3 4.7-5"/>',
   pulse: '<path d="M3 12h3.5l2.5-6 4 12 3-8 1.5 2H21"/>',
   flame: '<path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.4 2.6-5.3 3.6-8.3.6 1.6 1.6 2.6 2.6 3.1C12.2 6.9 13.4 4.4 15.6 3c.2 3 3 5.2 3 9.6 0 4.6-2.6 8.4-6.6 8.4Z"/>',
@@ -495,7 +506,7 @@ async function renderDay() {
 
   // ---- Mood picker ----
   html += `<div class="card">${cardHead('mood', tr('Wie fühlst du dich?'))}<div class="moods">` + MOODS.map(([e, t], i) =>
-    `<button class="mood ${day.mood === i ? 'sel' : ''}" onclick="setMood(${i})" aria-label="${i} – ${t}"><span>${e}</span>${i}</button>`).join('') + `</div></div>`;
+    `<button class="mood ${day.mood === i ? 'sel' : ''}" onclick="setMood(${i})" aria-label="${i} – ${t}"><span>${moodIcon(i)}</span>${i}</button>`).join('') + `</div></div>`;
 
   // ---- Documents ----
   html += `<div class="card">${cardHead('file', tr('Dokumente'), tr('PDF oder Foto, z. B. Blutbild'))}<div id="files"></div>
@@ -860,7 +871,7 @@ async function renderHistory() {
     const k = `${calMonth}-${pad(d)}`, day = peekDay(k), logs = logsOn(k);
     const dots = [...new Set(logs.map(colorOf))].slice(0, 4).map(c => `<i style="background:${esc(c)}"></i>`).join('');
     cal += `<button class="${k === today ? 'today' : ''}" onclick="openDay('${k}')"${day.mood != null ? ` data-m style="--mc:${moodColor(day.mood)}"` : ''}>
-      <span>${d}</span><span class="e">${day.mood != null ? MOODS[day.mood][0] : (day.note || fileDays.has(k) ? '·' : '')}</span><span class="m">${dots}</span></button>`;
+      <span>${d}</span><span class="e">${day.mood != null ? moodIcon(day.mood) : (day.note || fileDays.has(k) ? '·' : '')}</span><span class="m">${dots}</span></button>`;
   }
   cal += `</div>`;
 
@@ -880,7 +891,7 @@ async function renderHistory() {
   const notes = Object.keys(db.days).filter(k => k.startsWith(calMonth) && db.days[k].note).sort().reverse();
   if (notes.length) html += `<h2>${tr('Journal')} <span class="muted">${tr('{n} Einträge', { n: notes.length })}</span></h2><div class="card">` + notes.map(k => {
     const d = db.days[k];
-    return `<div class="entry" onclick="openDay('${k}')" style="cursor:pointer"><div class="row"><span class="name grow">${fmtDay(k)}</span><span>${d.mood != null ? MOODS[d.mood][0] : ''}</span></div>
+    return `<div class="entry" onclick="openDay('${k}')" style="cursor:pointer"><div class="row"><span class="name grow">${fmtDay(k)}</span><span>${d.mood != null ? moodIcon(d.mood) : ''}</span></div>
       <div class="muted" style="white-space:pre-wrap">${esc(d.note.length > 220 ? d.note.slice(0, 220) + ' …' : d.note)}</div></div>`;
   }).join('') + `</div>`;
   html += `<h2>${tr('Suchen')}</h2><input id="q" type="search" placeholder="${tr('Journal, Einträge, PDF-Texte durchsuchen')}" value="${esc(renderHistory.q || '')}" oninput="renderHistory.q=this.value;runSearch()"><div id="results" style="margin-top:10px"></div>`;
@@ -931,7 +942,7 @@ function renderTrends() {
 
   let html = `<div class="seg">${ranges.map(([r, t]) => `<button class="${r === trendRange ? 'on' : ''}" onclick="trendRange='${r}';renderTrends()">${t}</button>`).join('')}</div>
     <div class="stat">
-      <div><div class="muted">${tr('Ø Stimmung')}</div><div class="v">${avg != null ? fmtNum(avg, 1) + ' ' + MOODS[Math.round(avg)][0] : '–'}</div></div>
+      <div><div class="muted">${tr('Ø Stimmung')}</div><div class="v">${avg != null ? fmtNum(avg, 1) + ' ' + moodIcon(avg) : '–'}</div></div>
       <div><div class="muted">${tr('Erfasste Tage')}</div><div class="v">${inRange.length}</div></div>
       <div><div class="muted">${tr('vs. davor')}</div><div class="v">${diffHtml(diff)}</div></div>
     </div>
@@ -946,7 +957,7 @@ function renderTrends() {
   if (!moodDays.length) html += `<div class="notice">${tr('Tippe auf „Tag“ jeden Tag einen Smiley an – hier entsteht dann deine Kurve.')}</div>`;
   $('#view').innerHTML = html;
 
-  lineChart($('#moodChart'), pts, { min: 0, max: 5, ticks: [0, 1, 2, 3, 4, 5], fmt: v => fmtNum(v, 1) + ' ' + MOODS[Math.round(v)][0], label: v => v });
+  lineChart($('#moodChart'), pts, { min: 0, max: 5, ticks: [0, 1, 2, 3, 4, 5], fmt: v => fmtNum(v, 1) + ' ' + moodIcon(v), label: v => v });
   if (hasKcal) {
     const kp = pts.map(p => {
       const vals = [];
@@ -975,11 +986,11 @@ function moodSubstances(days) {
     <label style="display:flex;align-items:center;gap:8px;color:var(--text);margin:0 0 10px"><input type="checkbox" style="width:auto" ${withAfter ? 'checked' : ''} onchange="withAfter=this.checked;renderTrends()"> ${tr('Nachwirkung mitzählen (Tage im System)')}</label>
     <div class="muted" style="margin-bottom:8px">${tr('Tippe einen Smiley an: Was war an diesen Tagen im System?')}</div>
     <div class="moods">${MOODS.map(([e], i) => { const n = days.filter(k => db.days[k].mood === i).length;
-      return `<button class="mood ${moodPick === i ? 'sel' : ''}" onclick="moodPick=moodPick===${i}?null:${i};renderTrends()"><span>${e}</span>${tr('{n} T.', { n })}</button>`; }).join('')}</div>`;
+      return `<button class="mood ${moodPick === i ? 'sel' : ''}" onclick="moodPick=moodPick===${i}?null:${i};renderTrends()"><span>${moodIcon(i)}</span>${tr('{n} T.', { n })}</button>`; }).join('')}</div>`;
   if (moodPick != null) {
     const sel = days.filter(k => db.days[k].mood === moodPick);
     const rows = names.map(n => ({ n, c: taken[n].color, hit: sel.filter(k => taken[n].days.has(k)).length })).filter(r => r.hit).sort((a, b) => b.hit - a.hit);
-    html += `<div style="margin-top:12px"><b>${MOODS[moodPick][0]} ${moodPick} – ${MOODS[moodPick][1]}</b> <span class="muted">${tr('an {n} Tagen', { n: sel.length })}</span></div>`;
+    html += `<div style="margin-top:12px"><b>${moodIcon(moodPick)} ${moodPick} – ${MOODS[moodPick][1]}</b> <span class="muted">${tr('an {n} Tagen', { n: sel.length })}</span></div>`;
     html += !sel.length ? `<div class="muted">${tr('Keine Tage mit diesem Smiley im Zeitraum.')}</div>`
       : rows.length ? `<table style="margin-top:6px">${rows.map(r => `<tr><td><span class="row" style="gap:6px">${esc(r.n)}</span></td><td class="num">${tr('{a} von {b}', { a: r.hit, b: sel.length })}</td><td class="num muted">${Math.round(r.hit / sel.length * 100)} %</td></tr>`).join('')}</table>`
       : `<div class="muted">${tr('An diesen Tagen nichts eingetragen.')}</div>`;

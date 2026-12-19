@@ -191,9 +191,13 @@
   /* ---------- Mood picker ---------- */
   .moods { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
   .mood { --mc: var(--muted); border: 1px solid var(--border); background: var(--chip); border-radius: 16px; padding: 9px 0 6px; cursor: pointer; text-align: center; font: 600 11px var(--mono); color: var(--muted); transition: all .2s; }
-  .mood span { display: block; font-size: 25px; line-height: 1.2; filter: grayscale(.9); opacity: .5; transition: all .2s; margin-bottom: 2px; }
-  .mood.sel { border-color: var(--mc); background: color-mix(in srgb, var(--mc) 12%, transparent); color: var(--text); }
-  .mood.sel span { filter: none; opacity: 1; transform: scale(1.08); }
+  .mood span { display: flex; justify-content: center; margin-bottom: 3px; color: var(--muted); transition: all .2s; }
+  .mood span .mi { width: 30px; height: 30px; }
+  .mood.sel { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--text); }
+  .mood.sel span { color: var(--accent); transform: scale(1.08); }
+  .mi { width: 1.15em; height: 1.15em; vertical-align: -.2em; }
+  .cal button .e .mi { width: 17px; height: 17px; }
+  .stat .v .mi { width: .8em; height: .8em; vertical-align: -.05em; color: var(--accent); }
   .mood:nth-child(1) { --mc: var(--m0); } .mood:nth-child(2) { --mc: var(--m1); } .mood:nth-child(3) { --mc: var(--m2); }
   .mood:nth-child(4) { --mc: var(--m3); } .mood:nth-child(5) { --mc: var(--m4); } .mood:nth-child(6) { --mc: var(--m5); }
   .bars { display: flex; align-items: flex-end; gap: 6px; height: 64px; }
