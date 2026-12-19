@@ -157,6 +157,16 @@ const addDays = (k, n) => { const d = parseDay(k); d.setDate(d.getDate() + n); r
 const fmtDay = k => parseDay(k).toLocaleDateString(LOCALE, { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
 const fmtLong = k => parseDay(k).toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 const fmtTime = iso => iso.slice(11, 16);
+const moodColor = i => `var(--m${Math.max(0, Math.min(5, Math.round(i)))})`;
+// Progress ring for the day readout. pct 0..1 (null = empty track).
+function ring(pct, color, value, sub, label, onclick) {
+  const r = 42, c = 2 * Math.PI * r, off = c * (1 - Math.max(0, Math.min(1, pct || 0)));
+  return `<div${onclick ? ` onclick="${onclick}" style="cursor:pointer"` : ''}><div class="ring" style="--rc:${color}"><svg viewBox="0 0 100 100" aria-hidden="true">
+    <circle class="trk" cx="50" cy="50" r="${r}" fill="none" stroke-width="8"/>
+    ${pct != null ? `<circle class="val" cx="50" cy="50" r="${r}" fill="none" stroke="${color}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/>` : ''}</svg>
+    <div><b>${value}</b>${sub ? `<small>${sub}</small>` : ''}</div></div><div class="rlbl">${label}</div></div>`;
+}
+const diffHtml = d => `<span class="${d == null || Math.round(d * 10) === 0 ? '' : d > 0 ? 'up' : 'down'}">${fmtDiff(d)}</span>`;
 const fmtDiff = d => { if (d == null) return '–'; const r = Math.round(d * 10) / 10; return r > 0 ? '▲ +' + fmtNum(r, 1) : r < 0 ? '▼ ' + fmtNum(r, 1) : '±0'; };
 const num = v => { const n = parseFloat(String(v ?? '').replace(',', '.')); return isFinite(n) ? n : null; };
 const fmtNum = (n, d = 2) => n == null ? '–' : (Math.round(n * 10 ** d) / 10 ** d).toLocaleString(LOCALE);
@@ -407,10 +417,22 @@ async function renderDay() {
   const due = db.substances.filter(s => isDue(s, k));
   let html = '';
 
-  if (isToday && backupDue()) html += `<div class="ix ix1" style="margin-top:12px"><div class="row"><b class="grow">💾 ${tr('Backup fällig')}</b>
+  if (isToday && backupDue()) html += `<div class="ix ix1"><div class="row"><b class="grow">💾 ${tr('Backup fällig')}</b>
       <button class="btn small" aria-label="${tr('Später')}" onclick="prefSet('st-backup-snooze', Date.now() + 3 * 864e5);renderDay()">✕</button></div>
     <div class="muted" style="color:var(--text)">${tr('Seit über einer Woche kein Backup. Alternativ reicht auch der Listen-Export.')}</div>
     <div class="actions" style="margin-top:8px"><button class="btn primary small" onclick="exportJson()">${tr('Jetzt sichern')}</button></div></div>`;
+
+  // Readout: mood, plan adherence, active compounds + 7-day mood strip
+  const readAt = isToday ? Date.now() : parseDay(k).getTime() + 864e5 - 1;
+  const handled = due.filter(s => isHandled(s, k) && !isSkipped(s, k)).length;
+  const active = new Set([...inSystem(readAt).map(x => x.name), ...logs.map(l => pkKey(l.name))]).size;
+  const week = Array.from({ length: 7 }, (_, i) => addDays(k, i - 6));
+  html += `<div class="card hero"><div class="rings">
+      ${ring(day.mood != null ? day.mood / 5 : null, day.mood != null ? moodColor(day.mood) : 'var(--muted)', day.mood != null ? MOODS[day.mood][0] : '–', day.mood != null ? `${day.mood}/5` : '', tr('Stimmung'))}
+      ${ring(due.length ? handled / due.length : null, 'var(--accent)', due.length ? `${Math.round(handled / due.length * 100)}<small style="display:inline;font-size:13px">%</small>` : '–', due.length ? `${handled}/${due.length}` : '', tr('Plan'))}
+      ${ring(active ? Math.min(1, active / 8) : null, 'var(--accent2)', active, '', tr('Im System'))}
+    </div><div class="spark" aria-label="${tr('letzte 7 Tage')}">${week.map(w => { const m = peekDay(w).mood;
+      return `<div class="${w === k ? 'cur' : ''}" onclick="openDay('${w}')" style="cursor:pointer"><i style="height:${m != null ? 6 + m / 5 * 22 : 3}px;${m != null ? `background:${moodColor(m)}` : ''}"></i><span>${parseDay(w).toLocaleDateString(LOCALE, { weekday: 'narrow' })}</span></div>`; }).join('')}</div></div>`;
 
   // Mood
   html += `<h2>${tr('Wie fühlst du dich?')}</h2><div class="moods">` + MOODS.map(([e, t], i) =>
@@ -793,7 +815,7 @@ async function renderHistory() {
   for (let d = 1; d <= nDays; d++) {
     const k = `${calMonth}-${pad(d)}`, day = peekDay(k), logs = logsOn(k);
     const dots = [...new Set(logs.map(colorOf))].slice(0, 4).map(c => `<i style="background:${esc(c)}"></i>`).join('');
-    cal += `<button class="${k === today ? 'today' : ''}" onclick="openDay('${k}')">
+    cal += `<button class="${k === today ? 'today' : ''}" onclick="openDay('${k}')"${day.mood != null ? ` data-m style="--mc:${moodColor(day.mood)}"` : ''}>
       <span>${d}</span><span class="e">${day.mood != null ? MOODS[day.mood][0] : (day.note || fileDays.has(k) ? '·' : '')}</span><span class="m">${dots}</span></button>`;
   }
   cal += `</div>`;
@@ -867,7 +889,7 @@ function renderTrends() {
     <div class="stat">
       <div><div class="muted">${tr('Ø Stimmung')}</div><div class="v">${avg != null ? fmtNum(avg, 1) + ' ' + MOODS[Math.round(avg)][0] : '–'}</div></div>
       <div><div class="muted">${tr('Erfasste Tage')}</div><div class="v">${inRange.length}</div></div>
-      <div><div class="muted">${tr('vs. davor')}</div><div class="v">${fmtDiff(diff)}</div></div>
+      <div><div class="muted">${tr('vs. davor')}</div><div class="v">${diffHtml(diff)}</div></div>
     </div>
     <div class="card"><div class="muted" style="margin-bottom:6px">${tr(bucket === 1 ? 'Tageswerte' : bucket === 7 ? 'Wochendurchschnitt' : 'Monatsdurchschnitt')} · ${tr('0 = mies, 5 = super')}</div>
       <div class="chart" id="moodChart"></div></div>`;
@@ -927,7 +949,7 @@ function moodSubstances(days) {
     html += `<div style="margin-top:16px"><b>${tr('Ø Stimmung mit / ohne')}</b></div>
       <table style="margin-top:6px"><tr><th>${tr('Substanz')}</th><th class="num">${tr('mit')}</th><th class="num">${tr('ohne')}</th><th class="num">${tr('Diff.')}</th></tr>
       ${cmp.map(r => { const d = r.w != null && r.wo != null ? r.w - r.wo : null;
-        return `<tr><td><span class="row" style="gap:6px"><i class="dot" style="background:${esc(r.c)}"></i>${esc(r.n)}${depRuleFor(lookup(r.n)) ? ' ⚠️' : ''}</span><div class="muted">${tr('{n} Tage', { n: r.nw })}</div></td><td class="num">${fmtNum(r.w, 1)}</td><td class="num">${fmtNum(r.wo, 1)}</td><td class="num">${fmtDiff(d)}</td></tr>`; }).join('')}</table>
+        return `<tr><td><span class="row" style="gap:6px"><i class="dot" style="background:${esc(r.c)}"></i>${esc(r.n)}${depRuleFor(lookup(r.n)) ? ' ⚠️' : ''}</span><div class="muted">${tr('{n} Tage', { n: r.nw })}</div></td><td class="num">${fmtNum(r.w, 1)}</td><td class="num">${fmtNum(r.wo, 1)}</td><td class="num">${diffHtml(d)}</td></tr>`; }).join('')}</table>
       ${cmp.some(r => depRuleFor(lookup(r.n)) && r.w != null && r.wo != null && r.w > r.wo) ? `<div class="ix ix2" style="margin-top:10px"><b>⚠️ ${tr('Vorsicht beim Deuten')}</b><div class="muted" style="color:var(--text)">${tr('Bei Substanzen mit Abhängigkeitspotenzial (⚠️) ist eine bessere Stimmung an Konsumtagen kein Beleg, dass sie dir guttun. Bei Gewöhnung fühlen sich die Tage ohne schlechter an – durch Entzug, Craving oder Crash. Achte darauf, ob deine Stimmung insgesamt über Wochen sinkt.')}</div></div>` : ''}
       <div class="muted" style="margin-top:8px">${tr('Zählt nur Tage mit Smiley.')} ${tr(withAfter ? 'Mit Nachwirkung: zählt auch die Tage danach (einstellbar im Plan).' : 'Nur der Tag der Einnahme.')}</div>`;
   }
@@ -940,7 +962,7 @@ function lineChart(el, pts, o) {
   const x = i => L + (pts.length === 1 ? (W - L - R) / 2 : i * (W - L - R) / (pts.length - 1));
   const y = v => T + (1 - (v - o.min) / (o.max - o.min)) * (H - T - B);
   let s = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${tr('Verlaufskurve')}">`;
-  for (const t of o.ticks) s += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)" stroke-width="1"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${o.label(t)}</text>`;
+  for (const t of o.ticks) s += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)" stroke-width="1" stroke-dasharray="2 4"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${o.label(t)}</text>`;
   if (o.goal) s += `<line x1="${L}" x2="${W - R}" y1="${y(o.goal)}" y2="${y(o.goal)}" stroke="var(--muted)" stroke-dasharray="4 4" stroke-width="1"/><text x="${W - R}" y="${y(o.goal) - 4}" text-anchor="end" font-size="11" fill="var(--muted)">${tr('Ziel')}</text>`;
   // x labels: ~5 evenly spaced
   const n = Math.min(5, pts.length), step = Math.max(1, Math.round((pts.length - 1) / Math.max(1, n - 1)));
@@ -952,9 +974,17 @@ function lineChart(el, pts, o) {
   // Line segments; gaps where there is no data
   let path = '', pen = false;
   pts.forEach((p, i) => { if (p.v == null) { pen = false; return; } path += `${pen ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.v).toFixed(1)}`; pen = true; });
-  s += `<path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
-  if (pts.length <= 120) pts.forEach((p, i) => { if (p.v != null) s += `<circle cx="${x(i)}" cy="${y(p.v)}" r="4" fill="var(--accent)" stroke="var(--card)" stroke-width="2"/>`; });
-  s += `<line id="xh" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="var(--muted)" stroke-width="1" visibility="hidden"/>`;
+  // Area under each continuous run
+  const gid = 'g' + Math.random().toString(36).slice(2, 7);
+  let area = '', run = [];
+  const flush = () => { if (run.length) area += `M${x(run[0]).toFixed(1)},${y(o.min)}` + run.map(i => `L${x(i).toFixed(1)},${y(pts[i].v).toFixed(1)}`).join('') + `L${x(run[run.length - 1]).toFixed(1)},${y(o.min)}Z`; run = []; };
+  pts.forEach((p, i) => { if (p.v == null) flush(); else run.push(i); }); flush();
+  s += `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".32"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient>
+    <linearGradient id="${gid}l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="var(--accent2)"/><stop offset="1" stop-color="var(--accent)"/></linearGradient></defs>`;
+  s += `<path d="${area}" fill="url(#${gid})"/>`;
+  s += `<path d="${path}" fill="none" stroke="url(#${gid}l)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" style="filter:drop-shadow(0 0 6px var(--glow))"/>`;
+  if (pts.length <= 45) pts.forEach((p, i) => { if (p.v != null) s += `<circle cx="${x(i)}" cy="${y(p.v)}" r="3" fill="var(--card)" stroke="var(--accent)" stroke-width="2"/>`; });
+  s += `<line id="xh" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/>`;
   s += `<circle id="xp" r="5" fill="var(--accent)" stroke="var(--card)" stroke-width="2" visibility="hidden"/>`;
   s += `<rect x="${L}" y="0" width="${W - L - R}" height="${H}" fill="transparent" id="hit"/></svg><div class="tip"></div>`;
   el.innerHTML = s;
