@@ -84,7 +84,7 @@ function resetWarnings() {
 }
 
 function issuesHtml(list, k) {
-  return list.map(x => `<div class="ix ix${x.sev}"><div class="row"><b class="grow">${SEV[x.sev][0]} ${esc(x.a)} + ${esc(x.b)}</b><span class="muted">${SEV[x.sev][1]}</span>${closeBtn(x.key, k)}</div>
+  return list.map(x => `<div class="ix ixr ixr${x.sev}"><div class="row"><b class="grow">${SEV[x.sev][0]} ${esc(x.a)} + ${esc(x.b)}</b><span class="muted">${SEV[x.sev][1]}</span>${closeBtn(x.key, k)}</div>
     ${x.rules.map(r => `<div class="muted" style="color:var(--text)">${esc(r.t)}</div>`).join('')}
     ${x.sev === 3 ? `<div class="muted help" style="margin-top:4px">${tr('Bei Atemproblemen, Bewusstlosigkeit oder Krampfanfall:')} <a href="tel:${EMERGENCY}">${tr('{n} anrufen', { n: EMERGENCY })}</a> · <a href="#" onclick="showHelp();return false">${tr('Hilfe')}</a></div>` : ''}</div>`).join('');
 }
@@ -419,10 +419,44 @@ function header(title, sub, controls = '') {
   $('#hbar').innerHTML = `<h1>${title}<span class="sub">${sub}</span></h1>${controls}`;
 }
 
+// Long tab labels (some languages) shrink until they fit their button.
+function fitNav() {
+  document.querySelectorAll('nav button').forEach(b => {
+    b.style.fontSize = '';
+    for (let f = 9.5; f > 7.5 && b.scrollWidth > b.clientWidth + 1; f -= .5) b.style.fontSize = f - .5 + 'px';
+  });
+}
+// The nutrition tab is only shown while calorie tracking is switched on.
+function syncNav() { const b = document.querySelector('nav [data-tab="food"]'); if (b && b.hidden !== !db.settings.calories) { b.hidden = !db.settings.calories; fitNav(); } }
+
+// ---------- Nutrition ----------
+function renderFood() {
+  const k = curDay, isToday = k === todayKey(), d0 = parseDay(k), g = db.settings, day = peekDay(k);
+  const mon = d0.toLocaleDateString(LOCALE, { month: 'short' }).replace(/\.$/, '');
+  const rel = isToday ? tr('Heute') : k > todayKey() ? tr('Zukunft') : tr('vor {n} Tagen', { n: daysBetween(k, todayKey()) });
+  header(`<span><span class="acc">${esc(mon)}</span> <span class="dim">${d0.getDate()}</span></span>`,
+    `${tr('Ernährung')} · ${rel}`,
+    `<button class="btn icon" onclick="curDay=addDays(curDay,-1);render()" aria-label="${tr('Vorheriger Tag')}">‹</button>
+     ${isToday ? '' : `<button class="btn small primary" onclick="curDay=todayKey();render()">${tr('Heute')}</button>`}
+     <button class="btn icon" onclick="curDay=addDays(curDay,1);render()" aria-label="${tr('Nächster Tag')}">›</button>`);
+  let html = `<div class="card">${cardHead('flame', tr('Ernährung'))}<div class="grid4">
+      ${[['kcal', 'kcal'], ['protein', tr('Protein g')], ['carbs', tr('KH g')], ['fat', tr('Fett g')]].map(([f, t]) =>
+        `<div><label>${t}</label><input inputmode="decimal" value="${day[f] ?? ''}" oninput="setDayField('${f}', this.value)"></div>`).join('')}</div>
+      ${g.kcalGoal ? `<div class="muted mono" style="margin-top:12px">${fmtNum(day.kcal || 0, 0)} / ${fmtNum(g.kcalGoal, 0)} kcal</div><div class="bar-bg" id="kcalBar"><i style="width:${Math.min(100, (day.kcal || 0) / g.kcalGoal * 100)}%"></i></div>` : ''}
+      ${g.proteinGoal ? `<div class="muted mono" style="margin-top:8px">${fmtNum(day.protein || 0, 0)} / ${fmtNum(g.proteinGoal, 0)} ${tr('g Protein')}</div><div class="bar-bg" id="protBar"><i style="width:${Math.min(100, (day.protein || 0) / g.proteinGoal * 100)}%"></i></div>` : ''}
+    </div>`;
+  const week = Array.from({ length: 7 }, (_, i) => addDays(k, -i - 1));
+  html += `<div class="card">${cardHead('clock', tr('letzte 7 Tage'))}<table><tr><th></th><th class="num">kcal</th><th class="num">${tr('Protein g')}</th></tr>
+    ${week.map(w => { const d = peekDay(w); return `<tr onclick="curDay='${w}';render()" style="cursor:pointer"><td>${fmtDay(w)}</td><td class="num">${d.kcal != null ? fmtNum(d.kcal, 0) : '–'}</td><td class="num">${d.protein != null ? fmtNum(d.protein, 0) : '–'}</td></tr>`; }).join('')}</table></div>`;
+  $('#view').innerHTML = html;
+}
+
 function render() {
   flushNote();
+  if (tab === 'food' && !db.settings.calories) tab = 'day';
+  syncNav();
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-  ({ day: renderDay, history: renderHistory, trends: renderTrends, plan: renderPlan, more: renderMore, lexikon: renderLexikon })[tab]();
+  ({ food: renderFood, day: renderDay, history: renderHistory, trends: renderTrends, plan: renderPlan, more: renderMore, lexikon: renderLexikon })[tab]();
 }
 
 let noteTimer;
@@ -521,16 +555,6 @@ async function renderDay() {
       `<div class="entry row"><div class="grow name">${esc(s.name)}</div><span class="mono">${fmtDay(n)}</span></div>`).join('') + `</div>`;
   }
 
-  // ---- Nutrition ----
-  if (db.settings.calories) {
-    const g = db.settings;
-    html += `<div class="card">${cardHead('flame', tr('Ernährung'))}<div class="grid4">
-      ${[['kcal', 'kcal'], ['protein', tr('Protein g')], ['carbs', tr('KH g')], ['fat', tr('Fett g')]].map(([f, t]) =>
-        `<div><label>${t}</label><input inputmode="decimal" value="${day[f] ?? ''}" oninput="setDayField('${f}', this.value)"></div>`).join('')}</div>
-      ${g.kcalGoal ? `<div class="muted mono" style="margin-top:12px">${fmtNum(day.kcal || 0, 0)} / ${fmtNum(g.kcalGoal, 0)} kcal</div><div class="bar-bg" id="kcalBar"><i style="width:${Math.min(100, (day.kcal || 0) / g.kcalGoal * 100)}%"></i></div>` : ''}
-      ${g.proteinGoal ? `<div class="muted mono" style="margin-top:8px">${fmtNum(day.protein || 0, 0)} / ${fmtNum(g.proteinGoal, 0)} ${tr('g Protein')}</div><div class="bar-bg" id="protBar"><i style="width:${Math.min(100, (day.protein || 0) / g.proteinGoal * 100)}%"></i></div>` : ''}
-    </div>`;
-  }
 
   $('#view').innerHTML = html;
   renderFiles(k);
@@ -1392,7 +1416,7 @@ function renderMore() {
   $('#view').innerHTML = `
     <h2>${tr('Sprache')}</h2><div class="card"><select onchange="setLang(this.value)">${LANGS.map(([c, n]) => `<option value="${c}" ${c === LANG ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
     <h2>${tr('Ernährung')}</h2><div class="card">
-      <label style="display:flex;align-items:center;gap:8px;color:var(--text);margin:0"><input type="checkbox" style="width:auto" ${g.calories ? 'checked' : ''} onchange="db.settings.calories=this.checked;save()"> ${tr('Kalorien-Tracking anzeigen')}</label>
+      <label style="display:flex;align-items:center;gap:8px;color:var(--text);margin:0"><input type="checkbox" style="width:auto" ${g.calories ? 'checked' : ''} onchange="db.settings.calories=this.checked;save();syncNav()"> ${tr('Kalorien-Tracking anzeigen')}</label>
       <div class="grid2">
         <div><label>${tr('Ziel kcal / Tag')}</label><input inputmode="decimal" value="${g.kcalGoal ?? ''}" onchange="db.settings.kcalGoal=num(this.value);save()"></div>
         <div><label>${tr('Ziel Protein g / Tag')}</label><input inputmode="decimal" value="${g.proteinGoal ?? ''}" onchange="db.settings.proteinGoal=num(this.value);save()"></div>
@@ -1513,6 +1537,7 @@ function setTheme(t) {
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   if (NATIVE && prefGet('halbwert-lock', false)) { lockScreen(true); tryUnlock(); }
   document.querySelectorAll('nav button').forEach(b => { const sp = b.querySelector('span'); b.textContent = ''; b.append(sp, tr(b.dataset.label)); });
+  fitNav(); window.addEventListener('resize', fitNav);
   render();
   scheduleReminders();
   let onboarded = false;

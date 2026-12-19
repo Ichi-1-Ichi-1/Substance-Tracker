@@ -1,4 +1,4 @@
-const CACHE = 'tracker-v28';
+const CACHE = 'tracker-v29';
 const ASSETS = ['./', './index.html', './app.js', './substances-db.js', './interactions.js', './pk-model.js', './pk-export.js', './i18n.js', './i18n/keys.js', './privacy-en.html', './support-en.html', './i18n/en.js', './i18n/es.js', './i18n/fr.js', './i18n/it.js', './i18n/pt.js', './i18n/nl.js', './i18n/pl.js', './i18n/tr.js', './i18n/ru.js', './i18n/uk.js', './i18n/ar.js', './i18n/zh.js', './i18n/ja.js', './i18n/ko.js', './privacy.html', './support.html', './manifest.webmanifest', './icon.svg', './icon-180.png', './icon-512.png', './fonts/fonts.css', './fonts/oswald-latin.woff2', './fonts/oswald-latin-ext.woff2', './fonts/oswald-cyrillic.woff2', './fonts/jetbrains-mono-latin.woff2', './fonts/jetbrains-mono-latin-ext.woff2', './fonts/jetbrains-mono-cyrillic.woff2', './vendor/pdf.min.js', './vendor/pdf.worker.min.js'];
 
 self.addEventListener('install', e => {

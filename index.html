@@ -82,13 +82,13 @@
   /* ---------- Floating tab bar ---------- */
   nav {
     position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 10;
-    width: min(440px, calc(100vw - 24px)); display: flex; padding: 6px; gap: 2px;
+    width: min(480px, calc(100vw - 16px)); display: flex; padding: 5px; gap: 0;
     background: var(--glass); -webkit-backdrop-filter: saturate(160%) blur(24px); backdrop-filter: saturate(160%) blur(24px);
     border: 1px solid var(--border); border-radius: 999px; box-shadow: 0 10px 30px rgba(0,0,0,.25);
   }
   nav button {
-    flex: 1; background: none; border: 0; color: var(--muted); border-radius: 999px;
-    padding: 7px 0 6px; font-size: 10.5px; font-weight: 600; cursor: pointer; font-family: inherit; transition: color .2s, background .25s;
+    flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: none; border: 0; color: var(--muted); border-radius: 999px;
+    padding: 7px 1px 6px; font-size: 9.5px; font-weight: 600; letter-spacing: -.01em; cursor: pointer; font-family: inherit; transition: color .2s, background .25s;
   }
   nav button span { display: flex; justify-content: center; height: 22px; margin-bottom: 1px; }
   nav button svg { width: 21px; height: 21px; }
@@ -148,6 +148,11 @@
     background-color: color-mix(in srgb, var(--sev1) 8%, var(--card)); }
   .ix2 { border-left-color: var(--sev2); background-color: color-mix(in srgb, var(--sev2) 8%, var(--card)); }
   .ix3 { border-left-color: var(--sev3); background-color: color-mix(in srgb, var(--sev3) 8%, var(--card)); }
+  /* Interaction cards: red, stronger the higher the severity */
+  .ix.ixr { border-left-color: var(--warn); background-color: color-mix(in srgb, var(--warn) 7%, var(--card)); }
+  .ix.ixr2 { background-color: color-mix(in srgb, var(--warn) 11%, var(--card)); }
+  .ix.ixr3 { background-color: color-mix(in srgb, var(--warn) 16%, var(--card)); }
+  [dir=rtl] .ix.ixr { border-right-color: var(--warn); }
   .notice { font-size: 13px; color: var(--muted); border-left: 2px solid var(--accent); padding: 6px 12px; margin: 12px 0; }
 
   /* ---------- Onboarding & help ---------- */
@@ -276,6 +281,7 @@
   <button data-tab="history" data-label="Verlauf"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14.5" r=".6" fill="currentColor"/><circle cx="12" cy="14.5" r=".6" fill="currentColor"/><circle cx="15.5" cy="14.5" r=".6" fill="currentColor"/></svg></span>Verlauf</button>
   <button data-tab="trends" data-label="Trends"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h3.5l2.5-6 4 12 3-8 1.5 2H21"/></svg></span>Trends</button>
   <button data-tab="plan" data-label="Plan"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17.5" rx="3"/><path d="M9 3.5V2.5h6v1M9 10h6M9 14h6M9 18h3"/></svg></span>Plan</button>
+  <button data-tab="food" data-label="Ernährung"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.4 2.6-5.3 3.6-8.3.6 1.6 1.6 2.6 2.6 3.1C12.2 6.9 13.4 4.4 15.6 3c.2 3 3 5.2 3 9.6 0 4.6-2.6 8.4-6.6 8.4Z"/></svg></span>Ernährung</button>
   <button data-tab="more" data-label="Mehr"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="18" cy="12" r="1.4" fill="currentColor"/></svg></span>Mehr</button>
 </nav>
 <dialog id="dlg"></dialog>
