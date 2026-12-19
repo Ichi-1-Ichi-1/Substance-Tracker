@@ -158,14 +158,20 @@ const fmtDay = k => parseDay(k).toLocaleDateString(LOCALE, { weekday: 'short', d
 const fmtLong = k => parseDay(k).toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 const fmtTime = iso => iso.slice(11, 16);
 const moodColor = i => `var(--m${Math.max(0, Math.min(5, Math.round(i)))})`;
-// Progress ring for the day readout. pct 0..1 (null = empty track).
-function ring(pct, color, value, sub, label, onclick) {
-  const r = 42, c = 2 * Math.PI * r, off = c * (1 - Math.max(0, Math.min(1, pct || 0)));
-  return `<div${onclick ? ` onclick="${onclick}" style="cursor:pointer"` : ''}><div class="ring" style="--rc:${color}"><svg viewBox="0 0 100 100" aria-hidden="true">
-    <circle class="trk" cx="50" cy="50" r="${r}" fill="none" stroke-width="8"/>
-    ${pct != null ? `<circle class="val" cx="50" cy="50" r="${r}" fill="none" stroke="${color}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/>` : ''}</svg>
-    <div><b>${value}</b>${sub ? `<small>${sub}</small>` : ''}</div></div><div class="rlbl">${label}</div></div>`;
-}
+// Small line icons for card headers.
+const ICON = Object.fromEntries(Object.entries({
+  mood: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.2 1.8 3.5 1.8 3.5-1.8 3.5-1.8M9 9.5h.01M15 9.5h.01"/>',
+  check: '<circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.3 2.3 4.7-5"/>',
+  pulse: '<path d="M3 12h3.5l2.5-6 4 12 3-8 1.5 2H21"/>',
+  flame: '<path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.4 2.6-5.3 3.6-8.3.6 1.6 1.6 2.6 2.6 3.1C12.2 6.9 13.4 4.4 15.6 3c.2 3 3 5.2 3 9.6 0 4.6-2.6 8.4-6.6 8.4Z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  pen: '<path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4"/>',
+  file: '<path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8l-5-5Z"/><path d="M14 3v5h5"/>',
+  tick: '<path d="m5 12.5 4.5 4.5L19 7.5" stroke-width="3"/>',
+}).map(([k, v]) => [k, `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${v}</svg>`]));
+const cardHead = (icon, title, right = '') => `<div class="ch"><span class="ib">${ICON[icon]}</span><span>${title}</span>${right !== '' ? `<span class="r">${right}</span>` : ''}</div>`;
+const kcalSegs = (v, goal) => { const n = Math.round(Math.min(1, (v || 0) / goal) * 10); return Array.from({ length: 10 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join(''); };
 const diffHtml = d => `<span class="${d == null || Math.round(d * 10) === 0 ? '' : d > 0 ? 'up' : 'down'}">${fmtDiff(d)}</span>`;
 const fmtDiff = d => { if (d == null) return '–'; const r = Math.round(d * 10) / 10; return r > 0 ? '▲ +' + fmtNum(r, 1) : r < 0 ? '▼ ' + fmtNum(r, 1) : '±0'; };
 const num = v => { const n = parseFloat(String(v ?? '').replace(',', '.')); return isFinite(n) ? n : null; };
@@ -408,13 +414,19 @@ let noteTimer;
 
 // ---------- Day view ----------
 async function renderDay() {
-  const k = curDay, isToday = k === todayKey();
-  header(isToday ? tr('Heute') : fmtDay(k), isToday ? fmtLong(k) : (k > todayKey() ? tr('Zukunft') : tr('vor {n} Tagen', { n: daysBetween(k, todayKey()) })),
+  const k = curDay, isToday = k === todayKey(), d0 = parseDay(k);
+  const mon = d0.toLocaleDateString(LOCALE, { month: 'short' }).replace(/\.$/, '');
+  const rel = isToday ? tr('Heute') : k > todayKey() ? tr('Zukunft') : tr('vor {n} Tagen', { n: daysBetween(k, todayKey()) });
+  header(`<span><span class="acc">${esc(mon)}</span> <span class="dim">${d0.getDate()}</span></span>`,
+    `${rel} · ${d0.toLocaleDateString(LOCALE, { weekday: 'long' })}${d0.getFullYear() !== new Date().getFullYear() ? ' ' + d0.getFullYear() : ''}`,
     `<button class="btn icon" onclick="openDay(addDays(curDay,-1))" aria-label="${tr('Vorheriger Tag')}">‹</button>
-     ${isToday ? '' : `<button class="btn small" onclick="openDay(todayKey())">${tr('Heute')}</button>`}
+     ${isToday ? '' : `<button class="btn small primary" onclick="openDay(todayKey())">${tr('Heute')}</button>`}
      <button class="btn icon" onclick="openDay(addDays(curDay,1))" aria-label="${tr('Nächster Tag')}">›</button>`);
   const day = peekDay(k), logs = logsOn(k);
   const due = db.substances.filter(s => isDue(s, k));
+  // Today: as of now. Other days: what carries over into that day (as of 0:00) plus what is logged on it.
+  const dayEnd = isToday ? Date.now() : parseDay(k).getTime();
+  const sysAll = inSystem(dayEnd);
   let html = '';
 
   if (isToday && backupDue()) html += `<div class="ix ix1"><div class="row"><b class="grow">💾 ${tr('Backup fällig')}</b>
@@ -422,25 +434,33 @@ async function renderDay() {
     <div class="muted" style="color:var(--text)">${tr('Seit über einer Woche kein Backup. Alternativ reicht auch der Listen-Export.')}</div>
     <div class="actions" style="margin-top:8px"><button class="btn primary small" onclick="exportJson()">${tr('Jetzt sichern')}</button></div></div>`;
 
-  // Readout: mood, plan adherence, active compounds + 7-day mood strip
-  const readAt = isToday ? Date.now() : parseDay(k).getTime() + 864e5 - 1;
+  // ---- Bento readout ----
   const handled = due.filter(s => isHandled(s, k) && !isSkipped(s, k)).length;
-  const active = new Set([...inSystem(readAt).map(x => x.name), ...logs.map(l => pkKey(l.name))]).size;
+  const activeNames = [...new Set([...sysAll.map(x => x.name), ...logs.map(l => pkKey(l.name))])];
   const week = Array.from({ length: 7 }, (_, i) => addDays(k, i - 6));
-  html += `<div class="card hero"><div class="rings">
-      ${ring(day.mood != null ? day.mood / 5 : null, day.mood != null ? moodColor(day.mood) : 'var(--muted)', day.mood != null ? MOODS[day.mood][0] : '–', day.mood != null ? `${day.mood}/5` : '', tr('Stimmung'))}
-      ${ring(due.length ? handled / due.length : null, 'var(--accent)', due.length ? `${Math.round(handled / due.length * 100)}<small style="display:inline;font-size:13px">%</small>` : '–', due.length ? `${handled}/${due.length}` : '', tr('Plan'))}
-      ${ring(active ? Math.min(1, active / 8) : null, 'var(--accent2)', active, '', tr('Im System'))}
-    </div><div class="spark" aria-label="${tr('letzte 7 Tage')}">${week.map(w => { const m = peekDay(w).mood;
-      return `<div class="${w === k ? 'cur' : ''}" onclick="openDay('${w}')" style="cursor:pointer"><i style="height:${m != null ? 6 + m / 5 * 22 : 3}px;${m != null ? `background:${moodColor(m)}` : ''}"></i><span>${parseDay(w).toLocaleDateString(LOCALE, { weekday: 'narrow' })}</span></div>`; }).join('')}</div></div>`;
+  const go = id => `onclick="document.getElementById('${id}')?.scrollIntoView({behavior:'smooth',block:'start'})" style="cursor:pointer"`;
+  html += `<div class="bento">
+    <div class="card" ${go('sMood')}>${cardHead('mood', tr('Stimmung'))}
+      <div class="big" style="${day.mood != null ? `color:${moodColor(day.mood)}` : ''}">${day.mood != null ? day.mood : '–'}<small>/5</small></div>
+      <div class="tile-foot"><div class="bars">${week.map(w => { const m = peekDay(w).mood;
+        return `<div class="${w === k ? 'cur' : ''}" onclick="event.stopPropagation();openDay('${w}')"><i style="height:${m != null ? 8 + m / 5 * 26 : 4}px;${m != null ? `background:${moodColor(m)}` : ''}"></i><span>${parseDay(w).toLocaleDateString(LOCALE, { weekday: 'narrow' })}</span></div>`; }).join('')}</div></div></div>
+    <div class="card" ${go('sPlan')}>${cardHead('check', tr('Plan'))}
+      <div class="big">${due.length ? handled : '–'}<small>${due.length ? '/' + due.length : ''}</small></div>
+      <div class="tile-foot">${due.length ? `<div class="segs">${due.map(s => `<i class="${isHandled(s, k) && !isSkipped(s, k) ? 'gold' : ''}"></i>`).join('')}</div>` : `<div class="mono">${tr('Noch kein Plan angelegt.')}</div>`}</div></div>
+    <div class="card" ${go('sSys')}>${cardHead('pulse', tr('Im System'))}
+      <div class="big">${activeNames.length}</div>
+      <div class="tile-foot mini">${activeNames.slice(0, 3).map(n => { const l = db.logs.find(x => pkKey(x.name) === n) || {}; return `<span><i class="dot" style="background:${esc(colorOf(l))};width:7px;height:7px"></i>${esc(n)}</span>`; }).join('')}</div></div>
+    ${db.settings.calories ? `<div class="card" ${go('sFood')}>${cardHead('flame', 'kcal')}
+      <div class="big" id="kcalBig">${day.kcal != null ? fmtNum(day.kcal, 0) : '–'}</div>
+      <div class="tile-foot">${db.settings.kcalGoal ? `<div class="segs" id="kcalSegs">${kcalSegs(day.kcal, db.settings.kcalGoal)}</div><div class="mono" style="margin-top:6px">/ ${fmtNum(db.settings.kcalGoal, 0)}</div>` : ''}</div></div>`
+    : `<div class="card" ${go('sLog')}>${cardHead('plus', tr('Eingetragen'))}<div class="big">${logs.length}</div></div>`}
+  </div>`;
 
-  // Mood
-  html += `<h2>${tr('Wie fühlst du dich?')}</h2><div class="moods">` + MOODS.map(([e, t], i) =>
-    `<button class="mood ${day.mood === i ? 'sel' : ''}" onclick="setMood(${i})" aria-label="${i} – ${t}"><span>${e}</span>${i}</button>`).join('') + `</div>`;
+  // ---- Mood picker ----
+  html += `<div class="card" id="sMood">${cardHead('mood', tr('Wie fühlst du dich?'))}<div class="moods">` + MOODS.map(([e, t], i) =>
+    `<button class="mood ${day.mood === i ? 'sel' : ''}" onclick="setMood(${i})" aria-label="${i} – ${t}"><span>${e}</span>${i}</button>`).join('') + `</div></div>`;
 
   // Interactions among what is taken, planned or still active on this day
-  // Today: as of now. Other days: what carries over into that day (as of 0:00) plus what is logged on it.
-  const dayEnd = isToday ? Date.now() : parseDay(k).getTime();
   const ix = issuesAmong([...logs.map(l => l.name), ...activeNamesAt(dayEnd), ...due.map(s => s.name)]);
   const ixShown = ix.filter(x => !isHiddenOn(x.key, k));
   if (ixShown.length) html += `<h2>${tr('Wechselwirkungen')} <span class="muted">${ixShown.length}</span></h2>${issuesHtml(ixShown, k)}`;
@@ -448,76 +468,73 @@ async function renderDay() {
   const depShown = dep.filter(x => !isHiddenOn(x.key, k));
   if (depShown.length) html += `<h2>${tr('Gewöhnung & Abhängigkeit')}</h2>${dependenceHtml(depShown, k)}`;
 
-  // Journal
-  html += `<h2>${tr('Journal')}</h2><textarea id="note" data-day="${k}" placeholder="${tr('Wie war dein Tag? Training, Schlaf, Gedanken, Nebenwirkungen …')}" oninput="noteChanged(this.value)">${esc(day.note || '')}</textarea>`;
-
-  // Plan
+  // ---- Plan ----
   if (due.length) {
-    html += `<h2>${tr('Plan')}</h2><div class="card">`;
+    html += `<div class="card" id="sPlan">${cardHead('check', tr('Plan'), tr('{a} von {b}', { a: handled, b: due.length }))}`;
     for (const s of due) {
       const done = logs.filter(l => l.subId === s.id).length, need = s.timesPerDay || 1, skipped = isSkipped(s, k);
-      html += `<div class="entry row" style="${skipped ? 'opacity:.55' : ''}"><div class="dot" style="background:${esc(s.color)}"></div>
-        <div class="grow"><div class="name">${esc(s.name)}</div><div class="muted">${doseText(s, s.dose)} · ${FORMS[s.form]}</div></div>
-        ${skipped ? `<span class="muted">${tr('ausgelassen')}</span><button class="btn small" aria-label="${tr('Rückgängig')}" onclick="setSkipped('${s.id}','${k}',false);save();renderDay()">↺</button>`
-          : done >= need ? `<span class="done">✓${need > 1 ? ` ${done}/${need}` : ' ' + tr('erledigt')}</span>`
-          : `<button class="btn primary small" onclick="quickLog('${s.id}')">${need > 1 ? `${done}/${need} · ` : ''}${tr('Erledigt')}</button><button class="btn small" aria-label="${tr('Nicht genommen')}" onclick="skipDialog('${s.id}','${k}')">✕</button>`}</div>`;
+      html += `<div class="entry row" style="${skipped ? 'opacity:.5' : ''}"><div class="dot" style="background:${esc(s.color)}"></div>
+        <div class="grow"><div class="name" style="${done >= need ? 'opacity:.6' : ''}">${esc(s.name)}</div><div class="muted">${doseText(s, s.dose)} · ${FORMS[s.form]}</div></div>
+        ${skipped ? `<span class="muted">${tr('ausgelassen')}</span><button class="btn small ghost" aria-label="${tr('Rückgängig')}" onclick="setSkipped('${s.id}','${k}',false);save();renderDay()">↺</button>`
+          : done >= need ? `<span class="ck on" role="img" aria-label="${tr('erledigt')}">${ICON.tick}</span>`
+          : `<button class="btn small ghost" aria-label="${tr('Nicht genommen')}" onclick="skipDialog('${s.id}','${k}')">✕</button><button class="ck" aria-label="${tr('Erledigt')}" onclick="quickLog('${s.id}')">${need > 1 ? `${done}/${need}` : ''}</button>`}</div>`;
     }
     html += `</div>`;
   } else if (!db.substances.length) {
-    html += `<div class="card empty" style="margin-top:12px">${tr('Noch kein Plan angelegt.')}<br><br><button class="btn primary" onclick="tab='plan';render()">${tr('Zum Plan')}</button></div>`;
+    html += `<div class="card empty" id="sPlan">${tr('Noch kein Plan angelegt.')}<br><br><button class="btn primary" onclick="tab='plan';render()">${tr('Zum Plan')}</button></div>`;
   }
 
-  // Still in the system
-  const at = dayEnd;
+  // ---- Still in the system ----
   // Shown even on plan days (e.g. weekly depot shots stay visible the day the next dose is due).
-  const sys = inSystem(at).filter(x => !logs.some(l => pkKey(l.name) === x.name));
-  if (sys.length) html += `<h2>${tr('Im System')} <span class="muted">${tr('wirkt noch nach')}</span></h2><div class="card">` + sys.map(x => {
-    const lv = levelAt(x.name, at);
+  const sys = sysAll.filter(x => !logs.some(l => pkKey(l.name) === x.name));
+  if (sys.length) html += `<div class="card" id="sSys">${cardHead('pulse', tr('Im System'), tr('wirkt noch nach'))}` + sys.map(x => {
+    const lv = levelAt(x.name, dayEnd);
     return `<div class="entry" onclick="showLevel(${esc(JSON.stringify(x.name))})" style="cursor:pointer"><div class="row"><div class="dot" style="background:${esc(colorOf(x.l))}"></div><div class="grow name">${esc(x.name)}</div>
-      <span class="muted">${fmtLeft(x.left)} ›</span></div>
+      <span class="mono">${fmtLeft(x.left)} ›</span></div>
       <div class="muted" style="margin-left:22px">${tr('zuletzt')} ${fmtDay(x.d)}${x.l.amount != null ? ' · ' + fmtNum(x.l.amount) + ' ' + esc(tr(x.l.unit)) : ''}${lv ? ' · ' + pkShort(lv) : ''}</div>
-      <div class="bar-bg" style="margin-left:22px"><i style="width:${Math.round(x.left / x.win * 100)}%;background:${esc(colorOf(x.l))}"></i></div></div>`;
+      <div class="bar-bg" style="margin-left:22px"><i style="width:${Math.round(x.left / x.win * 100)}%;background:${esc(colorOf(x.l))};box-shadow:0 0 10px ${esc(colorOf(x.l))}"></i></div></div>`;
   }).join('') + `</div>`;
 
-  // Planned but not ticked off in the last 7 days
+  // ---- Planned but not ticked off in the last 7 days ----
   if (isToday) {
     const open = openItems(k);
-    if (open.length) html += `<h2><span class="grow">${tr('Offen')} <span class="muted">${tr('letzte 7 Tage')}</span></span><button class="btn small" onclick="skipAllOpen()">${tr('Alle ausblenden')}</button></h2><div class="card">` + open.map(({ s, d }) =>
+    if (open.length) html += `<div class="card">${cardHead('clock', `${tr('Offen')} <span class="muted">${tr('letzte 7 Tage')}</span>`, `<button class="btn small" onclick="skipAllOpen()">${tr('Alle ausblenden')}</button>`)}` + open.map(({ s, d }) =>
       `<div class="entry row"><div class="dot" style="background:${esc(s.color)}"></div><div class="grow"><div class="name">${esc(s.name)}</div><div class="muted">${fmtDay(d)} · ${doseText(s, s.dose)}</div></div>
-        <button class="btn small" onclick="curDay='${d}';quickLog('${s.id}');curDay=todayKey();renderDay()">${tr('Erledigt')}</button>
-        <button class="btn small" aria-label="${tr('Nicht genommen')}" onclick="skipDialog('${s.id}','${d}')">✕</button></div>`).join('') + `</div>`;
+        <button class="btn small ghost" aria-label="${tr('Nicht genommen')}" onclick="skipDialog('${s.id}','${d}')">✕</button>
+        <button class="ck" aria-label="${tr('Erledigt')}" onclick="curDay='${d}';quickLog('${s.id}');curDay=todayKey();renderDay()"></button></div>`).join('') + `</div>`;
   }
 
-  // Logged
-  html += `<h2>${tr('Eingetragen')} <span class="muted">${logs.length || ''}</span></h2>`;
-  html += logs.length ? `<div class="card">${logs.map(logRow).join('')}</div>` : '';
+  // ---- Logged ----
   const quick = db.substances.filter((s, i, all) => s.active && !due.some(d => d.name === s.name) && all.findIndex(x => x.active && x.name === s.name) === i);
-  html += `<div class="chips">${quick.map(s => `<button class="chip" onclick="editLog(null,'${s.id}')"><i class="dot" style="background:${esc(s.color)}"></i>${esc(s.name)}</button>`).join('')}
-    <button class="chip" onclick="editLog()">＋ ${tr('Anderes eintragen')}</button></div>`;
+  html += `<div class="card" id="sLog">${cardHead('plus', tr('Eingetragen'), logs.length || '')}${logs.map(logRow).join('')}
+    <div class="chips">${quick.map(s => `<button class="chip" onclick="editLog(null,'${s.id}')"><i class="dot" style="background:${esc(s.color)}"></i>${esc(s.name)}</button>`).join('')}
+    <button class="chip on" onclick="editLog()">＋ ${tr('Anderes eintragen')}</button></div></div>`;
 
-  // Calories
+  // ---- Nutrition ----
   if (db.settings.calories) {
     const g = db.settings;
-    html += `<h2>${tr('Ernährung')}</h2><div class="card"><div class="grid4">
+    html += `<div class="card" id="sFood">${cardHead('flame', tr('Ernährung'))}<div class="grid4">
       ${[['kcal', 'kcal'], ['protein', tr('Protein g')], ['carbs', tr('KH g')], ['fat', tr('Fett g')]].map(([f, t]) =>
         `<div><label>${t}</label><input inputmode="decimal" value="${day[f] ?? ''}" oninput="setDayField('${f}', this.value)"></div>`).join('')}</div>
-      ${g.kcalGoal ? `<div class="muted" style="margin-top:10px">${fmtNum(day.kcal || 0, 0)} / ${fmtNum(g.kcalGoal, 0)} kcal</div><div class="bar-bg" id="kcalBar"><i style="width:${Math.min(100, (day.kcal || 0) / g.kcalGoal * 100)}%"></i></div>` : ''}
-      ${g.proteinGoal ? `<div class="muted" style="margin-top:8px">${fmtNum(day.protein || 0, 0)} / ${fmtNum(g.proteinGoal, 0)} ${tr('g Protein')}</div><div class="bar-bg" id="protBar"><i style="width:${Math.min(100, (day.protein || 0) / g.proteinGoal * 100)}%"></i></div>` : ''}
+      ${g.kcalGoal ? `<div class="muted mono" style="margin-top:12px">${fmtNum(day.kcal || 0, 0)} / ${fmtNum(g.kcalGoal, 0)} kcal</div><div class="bar-bg" id="kcalBar"><i style="width:${Math.min(100, (day.kcal || 0) / g.kcalGoal * 100)}%"></i></div>` : ''}
+      ${g.proteinGoal ? `<div class="muted mono" style="margin-top:8px">${fmtNum(day.protein || 0, 0)} / ${fmtNum(g.proteinGoal, 0)} ${tr('g Protein')}</div><div class="bar-bg" id="protBar"><i style="width:${Math.min(100, (day.protein || 0) / g.proteinGoal * 100)}%"></i></div>` : ''}
     </div>`;
   }
 
+  // ---- Journal ----
+  html += `<div class="card">${cardHead('pen', tr('Journal'))}<textarea id="note" data-day="${k}" placeholder="${tr('Wie war dein Tag? Training, Schlaf, Gedanken, Nebenwirkungen …')}" oninput="noteChanged(this.value)">${esc(day.note || '')}</textarea></div>`;
 
-  // Documents
-  html += `<h2>${tr('Dokumente')} <span class="muted">${tr('PDF oder Foto, z. B. Blutbild')}</span></h2><div id="files"></div>
-    <div class="actions" style="margin-top:0"><button class="btn" onclick="$('#fileIn').click()">＋ ${tr('Dokument hinzufügen')}</button></div>
-    <input type="file" id="fileIn" accept="application/pdf,image/*" multiple style="display:none" onchange="addFiles(this.files)">`;
+  // ---- Documents ----
+  html += `<div class="card">${cardHead('file', tr('Dokumente'), tr('PDF oder Foto, z. B. Blutbild'))}<div id="files"></div>
+    <div class="actions"><button class="btn" onclick="$('#fileIn').click()">＋ ${tr('Dokument hinzufügen')}</button></div>
+    <input type="file" id="fileIn" accept="application/pdf,image/*" multiple style="display:none" onchange="addFiles(this.files)"></div>`;
 
-  // Upcoming
+  // ---- Upcoming ----
   if (isToday) {
     const upcoming = db.substances.filter(s => s.active && s.mode !== 'asneeded')
       .map(s => ({ s, n: nextDue(s, addDays(k, 1)) })).filter(x => x.n).sort((a, b) => a.n.localeCompare(b.n)).slice(0, 8);
-    if (upcoming.length) html += `<h2>${tr('Als Nächstes')}</h2><div class="card">` + upcoming.map(({ s, n }) =>
-      `<div class="entry row"><div class="dot" style="background:${esc(s.color)}"></div><div class="grow name">${esc(s.name)}</div><span class="muted">${fmtDay(n)}</span></div>`).join('') + `</div>`;
+    if (upcoming.length) html += `<div class="card">${cardHead('clock', tr('Als Nächstes'))}` + upcoming.map(({ s, n }) =>
+      `<div class="entry row"><div class="dot" style="background:${esc(s.color)}"></div><div class="grow name">${esc(s.name)}</div><span class="mono">${fmtDay(n)}</span></div>`).join('') + `</div>`;
   }
 
   $('#view').innerHTML = html;
@@ -528,7 +545,7 @@ async function renderFiles(k) {
   const files = await filesForDay(k);
   const box = $('#files');
   if (!box || curDay !== k) return;
-  box.innerHTML = files.length ? `<div class="card">${files.map(f => `<div class="entry row">
+  box.innerHTML = files.length ? `<div>${files.map(f => `<div class="entry row">
     <div style="font-size:22px">${f.type === 'application/pdf' ? '📄' : '🖼️'}</div>
     <div class="grow"><div class="name">${esc(f.name)}</div><div class="muted">${fmtNum(f.size / 1024, 0)} KB${f.text ? ' · ' + tr('Text erkannt') : ''}</div></div>
     <button class="btn small" onclick="viewFile('${f.id}')">${tr('Öffnen')}</button></div>`).join('')}</div>` : '';
@@ -560,6 +577,7 @@ function setDayField(f, v) {
   save();
   const bar = (id, val, goal, unit) => { const el = $(id); if (el) { el.querySelector('i').style.width = Math.min(100, (val || 0) / goal * 100) + '%'; el.previousElementSibling.textContent = `${fmtNum(val || 0, 0)} / ${fmtNum(goal, 0)} ${unit}`; } };
   if (g.kcalGoal) bar('#kcalBar', day.kcal, g.kcalGoal, 'kcal');
+  if (f === 'kcal' && $('#kcalBig')) { $('#kcalBig').textContent = day.kcal != null ? fmtNum(day.kcal, 0) : '–'; if (g.kcalGoal && $('#kcalSegs')) $('#kcalSegs').innerHTML = kcalSegs(day.kcal, g.kcalGoal); }
   if (g.proteinGoal) bar('#protBar', day.protein, g.proteinGoal, tr('g Protein'));
 }
 function noteChanged(v) {
@@ -979,7 +997,7 @@ function lineChart(el, pts, o) {
   let area = '', run = [];
   const flush = () => { if (run.length) area += `M${x(run[0]).toFixed(1)},${y(o.min)}` + run.map(i => `L${x(i).toFixed(1)},${y(pts[i].v).toFixed(1)}`).join('') + `L${x(run[run.length - 1]).toFixed(1)},${y(o.min)}Z`; run = []; };
   pts.forEach((p, i) => { if (p.v == null) flush(); else run.push(i); }); flush();
-  s += `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".32"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient>
+  s += `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".22"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient>
     <linearGradient id="${gid}l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="var(--accent2)"/><stop offset="1" stop-color="var(--accent)"/></linearGradient></defs>`;
   s += `<path d="${area}" fill="url(#${gid})"/>`;
   s += `<path d="${path}" fill="none" stroke="url(#${gid}l)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" style="filter:drop-shadow(0 0 6px var(--glow))"/>`;
