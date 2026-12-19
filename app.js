@@ -634,9 +634,10 @@ function editLog(id, presetSub, preset) {
       ${Object.entries(CATS).map(([c, t]) => { const list = db.substances.filter(s => s.category === c); return list.length ? `<optgroup label="${t}">${list.map(s => `<option value="${s.id}" ${s0 && s.id === s0.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</optgroup>` : ''; }).join('')}
     </select>
     <div id="freeBox">
-      <label>${tr('Name')}</label><input name="name" autocomplete="off" autocorrect="off" value="${esc(l && free ? l.name : preset ? preset.name : '')}" placeholder="${tr('z. B. Ibuprofen, Alkohol, …')}">
+      <label>${tr('Name')}</label><input name="name" list="pastNames" autocomplete="off" value="${esc(l && free ? l.name : preset ? preset.name : '')}" placeholder="${tr('z. B. Ibuprofen, Alkohol, …')}">
       <div class="sugg" id="sugg"></div>
       <div class="muted" id="lexHint" style="margin-top:4px"></div>
+      <datalist id="pastNames">${[...new Set([...db.logs.filter(x => !x.subId).map(x => x.name).sort(), ...LEX.map(e => e.name)])].map(n => `<option value="${esc(n)}">`).join('')}</datalist>
       <label>${tr('Kategorie')}</label><select name="category">${Object.entries(CATS).map(([c, t]) => `<option value="${c}" ${(l ? l.category : preset ? preset.category : 'rec') === c ? 'selected' : ''}>${t}</option>`).join('')}</select>
     </div>
     <div id="ixBox" style="margin-top:10px"></div>
