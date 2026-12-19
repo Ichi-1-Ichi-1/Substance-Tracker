@@ -6,7 +6,10 @@ const ROTATION = SITES.slice(0, 10);
 const UNITS = ['mg', 'mcg', 'g', 'IE', 'ml', 'Tabl.', 'Kps.', 'Stk.', 'Zug', 'Einheit'];
 const FORMS = { inj: tr('Injektion'), oral: tr('Oral'), sc: tr('Subkutan'), other: tr('Sonstiges') };
 const CATS = { ped: tr('Steroide / PEDs'), pep: tr('Peptide'), med: tr('Medikamente'), supp: tr('Supplements'), rec: tr('Freizeit'), other: tr('Sonstiges') };
-const COLORS = ['#f59e0b', '#3b82f6', '#10b981', '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6', '#eab308', '#6366f1', '#f97316'];
+const COLORS = ['#22e5ff', '#3d7bff', '#3dffb4', '#ff3d6e', '#8b5cff', '#ff4df0', '#00f0c8', '#c8ff3d', '#6b6bff', '#ff8a3d'];
+// Older palette (stored on existing substances) shown as its neon counterpart; stored data is not changed.
+const OLD_COLORS = ['#f59e0b', '#3b82f6', '#10b981', '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6', '#eab308', '#6366f1', '#f97316'];
+const col = c => { const i = OLD_COLORS.indexOf(String(c || '').toLowerCase()); return i >= 0 ? COLORS[i] : c || '#7f8db3'; };
 const WEEKDAYS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'].map(d => tr(d));
 // ---------- Reference half-lives (substances-db.js) ----------
 const normName = t => String(t || '').toLowerCase().replace(/\(.*?\)/g, ' ').replace(/[^a-z0-9äöüß+.-]+/g, ' ').trim();
@@ -171,7 +174,6 @@ const ICON = Object.fromEntries(Object.entries({
   tick: '<path d="m5 12.5 4.5 4.5L19 7.5" stroke-width="3"/>',
 }).map(([k, v]) => [k, `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${v}</svg>`]));
 const cardHead = (icon, title, right = '') => `<div class="ch"><span class="ib">${ICON[icon]}</span><span>${title}</span>${right !== '' ? `<span class="r">${right}</span>` : ''}</div>`;
-const kcalSegs = (v, goal) => { const n = Math.round(Math.min(1, (v || 0) / goal) * 10); return Array.from({ length: 10 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join(''); };
 const diffHtml = d => `<span class="${d == null || Math.round(d * 10) === 0 ? '' : d > 0 ? 'up' : 'down'}">${fmtDiff(d)}</span>`;
 const fmtDiff = d => { if (d == null) return '–'; const r = Math.round(d * 10) / 10; return r > 0 ? '▲ +' + fmtNum(r, 1) : r < 0 ? '▼ ' + fmtNum(r, 1) : '±0'; };
 const num = v => { const n = parseFloat(String(v ?? '').replace(',', '.')); return isFinite(n) ? n : null; };
@@ -250,7 +252,9 @@ const subById = id => db.substances.find(s => s.id === id);
 const getDay = k => (db.days[k] ||= {});
 const peekDay = k => db.days[k] || {};
 const logsOn = k => db.logs.filter(l => l.time.slice(0, 10) === k).sort((a, b) => a.time.localeCompare(b.time));
-const colorOf = l => (subById(l.subId) || db.substances.find(s => s.name === l.name) || {}).color || '#9ca3af';
+// Entries without a plan item get a stable neon color derived from their name.
+const nameColor = n => { let h = 0; for (const ch of String(n || '').trim().toLowerCase()) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return COLORS[h % COLORS.length]; };
+const colorOf = l => { const s = subById(l.subId) || db.substances.find(x => x.name === l.name); return s && s.color ? col(s.color) : nameColor(l.name); };
 const defaultActive = name => { const h = inBloodHours(lookup(name)); return h ? Math.round(h / 24) : 0; };
 const activeDays = name => (db.settings.activeDays || {})[name] ?? defaultActive(name);
 // ---------- Pharmakokinetik (pk-model.js) — alle Werte sind Modellschätzungen ----------
@@ -434,31 +438,16 @@ async function renderDay() {
     <div class="muted" style="color:var(--text)">${tr('Seit über einer Woche kein Backup. Alternativ reicht auch der Listen-Export.')}</div>
     <div class="actions" style="margin-top:8px"><button class="btn primary small" onclick="exportJson()">${tr('Jetzt sichern')}</button></div></div>`;
 
-  // ---- Bento readout ----
-  const handled = due.filter(s => isHandled(s, k) && !isSkipped(s, k)).length;
-  const activeNames = [...new Set([...sysAll.map(x => x.name), ...logs.map(l => pkKey(l.name))])];
-  const week = Array.from({ length: 7 }, (_, i) => addDays(k, i - 6));
-  const go = id => `onclick="document.getElementById('${id}')?.scrollIntoView({behavior:'smooth',block:'start'})" style="cursor:pointer"`;
-  html += `<div class="bento">
-    <div class="card" ${go('sMood')}>${cardHead('mood', tr('Stimmung'))}
-      <div class="big" style="${day.mood != null ? `color:${moodColor(day.mood)}` : ''}">${day.mood != null ? day.mood : '–'}<small>/5</small></div>
-      <div class="tile-foot"><div class="bars">${week.map(w => { const m = peekDay(w).mood;
-        return `<div class="${w === k ? 'cur' : ''}" onclick="event.stopPropagation();openDay('${w}')"><i style="height:${m != null ? 8 + m / 5 * 26 : 4}px;${m != null ? `background:${moodColor(m)}` : ''}"></i><span>${parseDay(w).toLocaleDateString(LOCALE, { weekday: 'narrow' })}</span></div>`; }).join('')}</div></div></div>
-    <div class="card" ${go('sPlan')}>${cardHead('check', tr('Plan'))}
-      <div class="big">${due.length ? handled : '–'}<small>${due.length ? '/' + due.length : ''}</small></div>
-      <div class="tile-foot">${due.length ? `<div class="segs">${due.map(s => `<i class="${isHandled(s, k) && !isSkipped(s, k) ? 'gold' : ''}"></i>`).join('')}</div>` : `<div class="mono">${tr('Noch kein Plan angelegt.')}</div>`}</div></div>
-    <div class="card" ${go('sSys')}>${cardHead('pulse', tr('Im System'))}
-      <div class="big">${activeNames.length}</div>
-      <div class="tile-foot mini">${activeNames.slice(0, 3).map(n => { const l = db.logs.find(x => pkKey(x.name) === n) || {}; return `<span><i class="dot" style="background:${esc(colorOf(l))};width:7px;height:7px"></i>${esc(n)}</span>`; }).join('')}</div></div>
-    ${db.settings.calories ? `<div class="card" ${go('sFood')}>${cardHead('flame', 'kcal')}
-      <div class="big" id="kcalBig">${day.kcal != null ? fmtNum(day.kcal, 0) : '–'}</div>
-      <div class="tile-foot">${db.settings.kcalGoal ? `<div class="segs" id="kcalSegs">${kcalSegs(day.kcal, db.settings.kcalGoal)}</div><div class="mono" style="margin-top:6px">/ ${fmtNum(db.settings.kcalGoal, 0)}</div>` : ''}</div></div>`
-    : `<div class="card" ${go('sLog')}>${cardHead('plus', tr('Eingetragen'))}<div class="big">${logs.length}</div></div>`}
-  </div>`;
-
-  // ---- Mood picker ----
-  html += `<div class="card" id="sMood">${cardHead('mood', tr('Wie fühlst du dich?'))}<div class="moods">` + MOODS.map(([e, t], i) =>
-    `<button class="mood ${day.mood === i ? 'sel' : ''}" onclick="setMood(${i})" aria-label="${i} – ${t}"><span>${e}</span>${i}</button>`).join('') + `</div></div>`;
+  // ---- Still in the system ----
+  // Shown first, and even on plan days (e.g. weekly depot shots stay visible the day the next dose is due).
+  const sys = sysAll.filter(x => !logs.some(l => pkKey(l.name) === x.name));
+  if (sys.length) html += `<div class="card">${cardHead('pulse', tr('Im System'), tr('wirkt noch nach'))}` + sys.map(x => {
+    const lv = levelAt(x.name, dayEnd);
+    return `<div class="entry" onclick="showLevel(${esc(JSON.stringify(x.name))})" style="cursor:pointer"><div class="row"><div class="dot" style="--c:${esc(colorOf(x.l))}"></div><div class="grow name">${esc(x.name)}</div>
+      <span class="mono">${fmtLeft(x.left)} ›</span></div>
+      <div class="muted" style="margin-left:16px">${tr('zuletzt')} ${fmtDay(x.d)}${x.l.amount != null ? ' · ' + fmtNum(x.l.amount) + ' ' + esc(tr(x.l.unit)) : ''}${lv ? ' · ' + pkShort(lv) : ''}</div>
+      <div class="bar-bg" style="margin-left:16px"><i style="width:${Math.round(x.left / x.win * 100)}%;background:${esc(colorOf(x.l))};box-shadow:0 0 10px ${esc(colorOf(x.l))}"></i></div></div>`;
+  }).join('') + `</div>`;
 
   // Interactions among what is taken, planned or still active on this day
   const ix = issuesAmong([...logs.map(l => l.name), ...activeNamesAt(dayEnd), ...due.map(s => s.name)]);
@@ -469,11 +458,12 @@ async function renderDay() {
   if (depShown.length) html += `<h2>${tr('Gewöhnung & Abhängigkeit')}</h2>${dependenceHtml(depShown, k)}`;
 
   // ---- Plan ----
+  const handled = due.filter(s => isHandled(s, k) && !isSkipped(s, k)).length;
   if (due.length) {
-    html += `<div class="card" id="sPlan">${cardHead('check', tr('Plan'), tr('{a} von {b}', { a: handled, b: due.length }))}`;
+    html += `<div class="card">${cardHead('check', tr('Plan'), tr('{a} von {b}', { a: handled, b: due.length }))}`;
     for (const s of due) {
       const done = logs.filter(l => l.subId === s.id).length, need = s.timesPerDay || 1, skipped = isSkipped(s, k);
-      html += `<div class="entry row" style="${skipped ? 'opacity:.5' : ''}"><div class="dot" style="background:${esc(s.color)}"></div>
+      html += `<div class="entry row" style="${skipped ? 'opacity:.5' : ''}"><div class="dot" style="--c:${esc(col(s.color))}"></div>
         <div class="grow"><div class="name" style="${done >= need ? 'opacity:.6' : ''}">${esc(s.name)}</div><div class="muted">${doseText(s, s.dose)} · ${FORMS[s.form]}</div></div>
         ${skipped ? `<span class="muted">${tr('ausgelassen')}</span><button class="btn small ghost" aria-label="${tr('Rückgängig')}" onclick="setSkipped('${s.id}','${k}',false);save();renderDay()">↺</button>`
           : done >= need ? `<span class="ck on" role="img" aria-label="${tr('erledigt')}">${ICON.tick}</span>`
@@ -481,25 +471,14 @@ async function renderDay() {
     }
     html += `</div>`;
   } else if (!db.substances.length) {
-    html += `<div class="card empty" id="sPlan">${tr('Noch kein Plan angelegt.')}<br><br><button class="btn primary" onclick="tab='plan';render()">${tr('Zum Plan')}</button></div>`;
+    html += `<div class="card empty">${tr('Noch kein Plan angelegt.')}<br><br><button class="btn primary" onclick="tab='plan';render()">${tr('Zum Plan')}</button></div>`;
   }
-
-  // ---- Still in the system ----
-  // Shown even on plan days (e.g. weekly depot shots stay visible the day the next dose is due).
-  const sys = sysAll.filter(x => !logs.some(l => pkKey(l.name) === x.name));
-  if (sys.length) html += `<div class="card" id="sSys">${cardHead('pulse', tr('Im System'), tr('wirkt noch nach'))}` + sys.map(x => {
-    const lv = levelAt(x.name, dayEnd);
-    return `<div class="entry" onclick="showLevel(${esc(JSON.stringify(x.name))})" style="cursor:pointer"><div class="row"><div class="dot" style="background:${esc(colorOf(x.l))}"></div><div class="grow name">${esc(x.name)}</div>
-      <span class="mono">${fmtLeft(x.left)} ›</span></div>
-      <div class="muted" style="margin-left:22px">${tr('zuletzt')} ${fmtDay(x.d)}${x.l.amount != null ? ' · ' + fmtNum(x.l.amount) + ' ' + esc(tr(x.l.unit)) : ''}${lv ? ' · ' + pkShort(lv) : ''}</div>
-      <div class="bar-bg" style="margin-left:22px"><i style="width:${Math.round(x.left / x.win * 100)}%;background:${esc(colorOf(x.l))};box-shadow:0 0 10px ${esc(colorOf(x.l))}"></i></div></div>`;
-  }).join('') + `</div>`;
 
   // ---- Planned but not ticked off in the last 7 days ----
   if (isToday) {
     const open = openItems(k);
     if (open.length) html += `<div class="card">${cardHead('clock', `${tr('Offen')} <span class="muted">${tr('letzte 7 Tage')}</span>`, `<button class="btn small" onclick="skipAllOpen()">${tr('Alle ausblenden')}</button>`)}` + open.map(({ s, d }) =>
-      `<div class="entry row"><div class="dot" style="background:${esc(s.color)}"></div><div class="grow"><div class="name">${esc(s.name)}</div><div class="muted">${fmtDay(d)} · ${doseText(s, s.dose)}</div></div>
+      `<div class="entry row"><div class="dot" style="--c:${esc(col(s.color))}"></div><div class="grow"><div class="name">${esc(s.name)}</div><div class="muted">${fmtDay(d)} · ${doseText(s, s.dose)}</div></div>
         <button class="btn small ghost" aria-label="${tr('Nicht genommen')}" onclick="skipDialog('${s.id}','${d}')">✕</button>
         <button class="ck" aria-label="${tr('Erledigt')}" onclick="curDay='${d}';quickLog('${s.id}');curDay=todayKey();renderDay()"></button></div>`).join('') + `</div>`;
   }
@@ -507,24 +486,17 @@ async function renderDay() {
   // ---- Logged ----
   const quick = db.substances.filter((s, i, all) => s.active && !due.some(d => d.name === s.name) && all.findIndex(x => x.active && x.name === s.name) === i);
   recentFree = pastFree().filter(r => !db.substances.some(s => s.name.toLowerCase() === r.l.name.toLowerCase())).slice(0, 6).map(r => presetOf(r.l));
-  html += `<div class="card" id="sLog">${cardHead('plus', tr('Eingetragen'), logs.length || '')}${logs.map(logRow).join('')}
-    <div class="chips">${quick.map(s => `<button class="chip" onclick="editLog(null,'${s.id}')"><i class="dot" style="background:${esc(s.color)}"></i>${esc(s.name)}</button>`).join('')}
-    ${recentFree.map((p, i) => `<button class="chip" onclick="editLog(null,null,recentFree[${i}])"><i class="dot" style="background:${esc(colorOf(p))}"></i>${esc(p.name)}${p.amount != null ? ` <span class="mono">${fmtNum(p.amount)} ${esc(tr(p.unit))}</span>` : ''}</button>`).join('')}
+  html += `<div class="card">${cardHead('plus', tr('Eingetragen'), logs.length || '')}${logs.map(logRow).join('')}
+    <div class="chips">${quick.map(s => `<button class="chip" onclick="editLog(null,'${s.id}')"><i class="dot" style="--c:${esc(col(s.color))}"></i>${esc(s.name)}</button>`).join('')}
+    ${recentFree.map((p, i) => `<button class="chip" onclick="editLog(null,null,recentFree[${i}])"><i class="dot" style="--c:${esc(colorOf(p))}"></i>${esc(p.name)}${p.amount != null ? ` <span class="mono">${fmtNum(p.amount)} ${esc(tr(p.unit))}</span>` : ''}</button>`).join('')}
     <button class="chip on" onclick="editLog()">＋ ${tr('Anderes eintragen')}</button></div></div>`;
-
-  // ---- Nutrition ----
-  if (db.settings.calories) {
-    const g = db.settings;
-    html += `<div class="card" id="sFood">${cardHead('flame', tr('Ernährung'))}<div class="grid4">
-      ${[['kcal', 'kcal'], ['protein', tr('Protein g')], ['carbs', tr('KH g')], ['fat', tr('Fett g')]].map(([f, t]) =>
-        `<div><label>${t}</label><input inputmode="decimal" value="${day[f] ?? ''}" oninput="setDayField('${f}', this.value)"></div>`).join('')}</div>
-      ${g.kcalGoal ? `<div class="muted mono" style="margin-top:12px">${fmtNum(day.kcal || 0, 0)} / ${fmtNum(g.kcalGoal, 0)} kcal</div><div class="bar-bg" id="kcalBar"><i style="width:${Math.min(100, (day.kcal || 0) / g.kcalGoal * 100)}%"></i></div>` : ''}
-      ${g.proteinGoal ? `<div class="muted mono" style="margin-top:8px">${fmtNum(day.protein || 0, 0)} / ${fmtNum(g.proteinGoal, 0)} ${tr('g Protein')}</div><div class="bar-bg" id="protBar"><i style="width:${Math.min(100, (day.protein || 0) / g.proteinGoal * 100)}%"></i></div>` : ''}
-    </div>`;
-  }
 
   // ---- Journal ----
   html += `<div class="card">${cardHead('pen', tr('Journal'))}<textarea id="note" data-day="${k}" placeholder="${tr('Wie war dein Tag? Training, Schlaf, Gedanken, Nebenwirkungen …')}" oninput="noteChanged(this.value)">${esc(day.note || '')}</textarea></div>`;
+
+  // ---- Mood picker ----
+  html += `<div class="card">${cardHead('mood', tr('Wie fühlst du dich?'))}<div class="moods">` + MOODS.map(([e, t], i) =>
+    `<button class="mood ${day.mood === i ? 'sel' : ''}" onclick="setMood(${i})" aria-label="${i} – ${t}"><span>${e}</span>${i}</button>`).join('') + `</div></div>`;
 
   // ---- Documents ----
   html += `<div class="card">${cardHead('file', tr('Dokumente'), tr('PDF oder Foto, z. B. Blutbild'))}<div id="files"></div>
@@ -536,7 +508,18 @@ async function renderDay() {
     const upcoming = db.substances.filter(s => s.active && s.mode !== 'asneeded')
       .map(s => ({ s, n: nextDue(s, addDays(k, 1)) })).filter(x => x.n).sort((a, b) => a.n.localeCompare(b.n)).slice(0, 8);
     if (upcoming.length) html += `<div class="card">${cardHead('clock', tr('Als Nächstes'))}` + upcoming.map(({ s, n }) =>
-      `<div class="entry row"><div class="dot" style="background:${esc(s.color)}"></div><div class="grow name">${esc(s.name)}</div><span class="mono">${fmtDay(n)}</span></div>`).join('') + `</div>`;
+      `<div class="entry row"><div class="dot" style="--c:${esc(col(s.color))}"></div><div class="grow name">${esc(s.name)}</div><span class="mono">${fmtDay(n)}</span></div>`).join('') + `</div>`;
+  }
+
+  // ---- Nutrition ----
+  if (db.settings.calories) {
+    const g = db.settings;
+    html += `<div class="card">${cardHead('flame', tr('Ernährung'))}<div class="grid4">
+      ${[['kcal', 'kcal'], ['protein', tr('Protein g')], ['carbs', tr('KH g')], ['fat', tr('Fett g')]].map(([f, t]) =>
+        `<div><label>${t}</label><input inputmode="decimal" value="${day[f] ?? ''}" oninput="setDayField('${f}', this.value)"></div>`).join('')}</div>
+      ${g.kcalGoal ? `<div class="muted mono" style="margin-top:12px">${fmtNum(day.kcal || 0, 0)} / ${fmtNum(g.kcalGoal, 0)} kcal</div><div class="bar-bg" id="kcalBar"><i style="width:${Math.min(100, (day.kcal || 0) / g.kcalGoal * 100)}%"></i></div>` : ''}
+      ${g.proteinGoal ? `<div class="muted mono" style="margin-top:8px">${fmtNum(day.protein || 0, 0)} / ${fmtNum(g.proteinGoal, 0)} ${tr('g Protein')}</div><div class="bar-bg" id="protBar"><i style="width:${Math.min(100, (day.protein || 0) / g.proteinGoal * 100)}%"></i></div>` : ''}
+    </div>`;
   }
 
   $('#view').innerHTML = html;
@@ -555,7 +538,7 @@ async function renderFiles(k) {
 
 function logRow(l) {
   return `<div class="entry row">
-    <div class="dot" style="background:${esc(colorOf(l))}"></div>
+    <div class="dot" style="--c:${esc(colorOf(l))}"></div>
     <div class="grow"><div class="name">${esc(l.name)} <span class="muted">${l.amount != null ? fmtNum(l.amount) + ' ' + esc(tr(l.unit)) : ''}</span></div>
       <div class="muted">${fmtTime(l.time)} · ${CATS[l.category] || ''}${l.site ? ' · ' + esc(tr(l.site)) : ''}${l.note ? ' · ' + esc(l.note) : ''}</div></div>
     <button class="btn small" onclick="editLog('${l.id}')">✎</button></div>`;
@@ -579,7 +562,6 @@ function setDayField(f, v) {
   save();
   const bar = (id, val, goal, unit) => { const el = $(id); if (el) { el.querySelector('i').style.width = Math.min(100, (val || 0) / goal * 100) + '%'; el.previousElementSibling.textContent = `${fmtNum(val || 0, 0)} / ${fmtNum(goal, 0)} ${unit}`; } };
   if (g.kcalGoal) bar('#kcalBar', day.kcal, g.kcalGoal, 'kcal');
-  if (f === 'kcal' && $('#kcalBig')) { $('#kcalBig').textContent = day.kcal != null ? fmtNum(day.kcal, 0) : '–'; if (g.kcalGoal && $('#kcalSegs')) $('#kcalSegs').innerHTML = kcalSegs(day.kcal, g.kcalGoal); }
   if (g.proteinGoal) bar('#protBar', day.protein, g.proteinGoal, tr('g Protein'));
 }
 function noteChanged(v) {
@@ -894,7 +876,7 @@ async function renderHistory() {
   html += `<h2>${tr('Diesen Monat')}</h2><div class="card">
     <div class="muted">${moods.length ? tr('Stimmung Ø {a} an {n} Tagen', { a: fmtNum(moods.reduce((a, b) => a + b, 0) / moods.length, 1), n: moods.length }) : tr('Keine Stimmung erfasst')}</div>
     ${Object.keys(totals).length ? `<table style="margin-top:8px"><tr><th>${tr('Was')}</th><th class="num">${tr('Anzahl')}</th><th class="num">${tr('Gesamt')}</th></tr>
-      ${Object.values(totals).sort((a, b) => a.name.localeCompare(b.name)).map(t => `<tr><td><span class="row" style="gap:6px"><i class="dot" style="background:${esc(t.color)}"></i>${esc(t.name)}</span></td><td class="num">${t.n}×</td><td class="num">${t.sum ? fmtNum(t.sum) + ' ' + esc(tr(t.unit)) : '–'}</td></tr>`).join('')}</table>` : ''}
+      ${Object.values(totals).sort((a, b) => a.name.localeCompare(b.name)).map(t => `<tr><td><span class="row" style="gap:6px"><i class="dot" style="--c:${esc(t.color)}"></i>${esc(t.name)}</span></td><td class="num">${t.n}×</td><td class="num">${t.sum ? fmtNum(t.sum) + ' ' + esc(tr(t.unit)) : '–'}</td></tr>`).join('')}</table>` : ''}
   </div>`;
 
   const notes = Object.keys(db.days).filter(k => k.startsWith(calMonth) && db.days[k].note).sort().reverse();
@@ -1001,7 +983,7 @@ function moodSubstances(days) {
     const rows = names.map(n => ({ n, c: taken[n].color, hit: sel.filter(k => taken[n].days.has(k)).length })).filter(r => r.hit).sort((a, b) => b.hit - a.hit);
     html += `<div style="margin-top:12px"><b>${MOODS[moodPick][0]} ${moodPick} – ${MOODS[moodPick][1]}</b> <span class="muted">${tr('an {n} Tagen', { n: sel.length })}</span></div>`;
     html += !sel.length ? `<div class="muted">${tr('Keine Tage mit diesem Smiley im Zeitraum.')}</div>`
-      : rows.length ? `<table style="margin-top:6px">${rows.map(r => `<tr><td><span class="row" style="gap:6px"><i class="dot" style="background:${esc(r.c)}"></i>${esc(r.n)}</span></td><td class="num">${tr('{a} von {b}', { a: r.hit, b: sel.length })}</td><td class="num muted">${Math.round(r.hit / sel.length * 100)} %</td></tr>`).join('')}</table>`
+      : rows.length ? `<table style="margin-top:6px">${rows.map(r => `<tr><td><span class="row" style="gap:6px"><i class="dot" style="--c:${esc(r.c)}"></i>${esc(r.n)}</span></td><td class="num">${tr('{a} von {b}', { a: r.hit, b: sel.length })}</td><td class="num muted">${Math.round(r.hit / sel.length * 100)} %</td></tr>`).join('')}</table>`
       : `<div class="muted">${tr('An diesen Tagen nichts eingetragen.')}</div>`;
     html += sel.length ? `<div class="chips" style="margin-top:10px">${sel.slice(-14).reverse().map(k => `<button class="chip" onclick="openDay('${k}')">${parseDay(k).toLocaleDateString(LOCALE, { day: '2-digit', month: '2-digit' })}</button>`).join('')}</div>` : '';
   }
@@ -1013,7 +995,7 @@ function moodSubstances(days) {
     html += `<div style="margin-top:16px"><b>${tr('Ø Stimmung mit / ohne')}</b></div>
       <table style="margin-top:6px"><tr><th>${tr('Substanz')}</th><th class="num">${tr('mit')}</th><th class="num">${tr('ohne')}</th><th class="num">${tr('Diff.')}</th></tr>
       ${cmp.map(r => { const d = r.w != null && r.wo != null ? r.w - r.wo : null;
-        return `<tr><td><span class="row" style="gap:6px"><i class="dot" style="background:${esc(r.c)}"></i>${esc(r.n)}${depRuleFor(lookup(r.n)) ? ' ⚠️' : ''}</span><div class="muted">${tr('{n} Tage', { n: r.nw })}</div></td><td class="num">${fmtNum(r.w, 1)}</td><td class="num">${fmtNum(r.wo, 1)}</td><td class="num">${diffHtml(d)}</td></tr>`; }).join('')}</table>
+        return `<tr><td><span class="row" style="gap:6px"><i class="dot" style="--c:${esc(r.c)}"></i>${esc(r.n)}${depRuleFor(lookup(r.n)) ? ' ⚠️' : ''}</span><div class="muted">${tr('{n} Tage', { n: r.nw })}</div></td><td class="num">${fmtNum(r.w, 1)}</td><td class="num">${fmtNum(r.wo, 1)}</td><td class="num">${diffHtml(d)}</td></tr>`; }).join('')}</table>
       ${cmp.some(r => depRuleFor(lookup(r.n)) && r.w != null && r.wo != null && r.w > r.wo) ? `<div class="ix ix2" style="margin-top:10px"><b>⚠️ ${tr('Vorsicht beim Deuten')}</b><div class="muted" style="color:var(--text)">${tr('Bei Substanzen mit Abhängigkeitspotenzial (⚠️) ist eine bessere Stimmung an Konsumtagen kein Beleg, dass sie dir guttun. Bei Gewöhnung fühlen sich die Tage ohne schlechter an – durch Entzug, Craving oder Crash. Achte darauf, ob deine Stimmung insgesamt über Wochen sinkt.')}</div></div>` : ''}
       <div class="muted" style="margin-top:8px">${tr('Zählt nur Tage mit Smiley.')} ${tr(withAfter ? 'Mit Nachwirkung: zählt auch die Tage danach (einstellbar im Plan).' : 'Nur der Tag der Einnahme.')}</div>`;
   }
@@ -1085,7 +1067,7 @@ function renderPlan() {
     for (const s of list) {
       const weekly = weeklyDose(s);
       html += `<div class="entry row" style="${s.active ? '' : 'opacity:.55'}">
-        <div class="dot" style="background:${esc(s.color)}"></div>
+        <div class="dot" style="--c:${esc(col(s.color))}"></div>
         <div class="grow"><div class="name">${esc(s.name)}${s.active ? '' : ` <span class="muted">(${tr('pausiert')})</span>`}</div>
           <div class="muted">${doseText(s, s.dose)} · ${scheduleText(s)} · ${FORMS[s.form]}</div>
           ${weekly != null ? `<div class="muted">≈ ${fmtNum(weekly)} ${esc(tr(s.unit))} / ${tr('Woche')} (${tr('geplant')})</div>` : ''}
@@ -1115,7 +1097,7 @@ function editSubstance(id) {
       <div><label>${tr('Dosis pro Einnahme')}</label><input name="dose" inputmode="decimal" value="${v.dose}"></div>
       <div><label>${tr('Einheit')}</label><select name="unit">${UNITS.map(u => `<option value="${u}" ${v.unit === u ? 'selected' : ''}>${tr(u)}</option>`).join('')}</select></div>
       <div><label>${tr('Konzentration mg/ml')}</label><input name="conc" inputmode="decimal" value="${v.conc || ''}" placeholder="${tr('optional')}"></div>
-      <div><label>${tr('Farbe')}</label><input name="color" type="color" value="${esc(v.color)}" style="height:43px;padding:4px"></div>
+      <div><label>${tr('Farbe')}</label><input name="color" type="color" value="${esc(col(v.color))}" style="height:43px;padding:4px"></div>
     </div>
     <label>${tr('Wirkt nach (Tage im System nach der Einnahme)')}${v.name && lookup(v.name) ? ` – ${tr('Lexikon')}: ${tr('{n} Tage', { n: defaultActive(v.name) })}` : ''}</label>
     <input name="afterDays" inputmode="numeric" value="${v.name ? activeDays(v.name) : ''}" placeholder="${tr('z. B. 14')}">

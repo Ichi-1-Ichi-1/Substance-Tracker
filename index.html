@@ -18,13 +18,13 @@
   /* ---------- Design tokens ---------- */
   :root {
     color-scheme: light;
-    --bg: #f3f0e8; --card: #fffdf8; --card-hi: #ffffff; --card2: #f6f2e8; --text: #15161b; --muted: #7a7566;
-    --border: rgba(40,30,0,.09); --grid: rgba(40,30,0,.08); --accent: #9a6b00; --accent2: #5b6cff; --accent-text: #fff8e1;
-    --pill: #15161b; --pill-text: #f4e4a1; --glow: rgba(214,170,40,.25);
-    --ok: #2f9e5b; --warn: #d9363e; --chip: rgba(40,30,0,.05); --sel: rgba(214,170,40,.16);
-    --sev3: #d9363e; --sev2: #e8740c; --sev1: #c99a00;
-    --m0: #e5484d; --m1: #f07a2a; --m2: #e0a400; --m3: #9cb500; --m4: #3fa86a; --m5: #1f9e7a;
-    --glass: rgba(255,253,248,.78); --shadow: 0 1px 0 rgba(255,255,255,.8) inset, 0 1px 2px rgba(40,30,0,.05), 0 10px 30px -10px rgba(40,30,0,.12);
+    --bg: #eef2f8; --card: #ffffff; --card-hi: #ffffff; --card2: #f2f5fa; --text: #0a1020; --muted: #5d6b85;
+    --border: rgba(20,50,110,.1); --grid: rgba(20,50,110,.08); --accent: #0069e0; --accent2: #00a8d6; --accent-text: #ffffff;
+    --pill: #0a1020; --pill-text: #3fe0ff; --glow: rgba(0,140,255,.22);
+    --ok: #00a37a; --warn: #e0284f; --chip: rgba(20,50,110,.05); --sel: rgba(0,105,224,.1);
+    --sev3: #e0284f; --sev2: #ee6a1f; --sev1: #d1a000;
+    --m0: #e0284f; --m1: #ee6a1f; --m2: #d1a000; --m3: #7fb800; --m4: #00a37a; --m5: #0090d6;
+    --glass: rgba(246,249,253,.8); --shadow: 0 1px 0 rgba(255,255,255,.9) inset, 0 1px 2px rgba(10,30,70,.05), 0 10px 30px -10px rgba(10,30,70,.14);
     --r: 22px; --r-sm: 12px;
     --display: "Oswald", "Arial Narrow", "Helvetica Neue Condensed", sans-serif;
     --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
@@ -32,24 +32,24 @@
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       color-scheme: dark;
-      --bg: #07080b; --card: #0f1014; --card-hi: #18191f; --card2: #15161b; --text: #f1efe8; --muted: #8a8a93;
-      --border: rgba(255,255,255,.07); --grid: rgba(255,255,255,.06); --accent: #f4e4a1; --accent2: #8f9cff; --accent-text: #17150c;
-      --pill: #f4e4a1; --pill-text: #17150c; --glow: rgba(244,228,161,.28);
-      --ok: #9be8b4; --warn: #ff6b70; --chip: rgba(255,255,255,.06); --sel: rgba(244,228,161,.1);
-      --sev3: #ff6b70; --sev2: #ffa45c; --sev1: #f4d35e;
-      --m0: #ff5a64; --m1: #ff8f4a; --m2: #f8c84a; --m3: #d6e36a; --m4: #9be8b4; --m5: #6fe0c0;
-      --glass: rgba(12,13,17,.74); --shadow: 0 1px 0 rgba(255,255,255,.05) inset, 0 20px 40px -20px rgba(0,0,0,.8);
+      --bg: #03050b; --card: #080c16; --card-hi: #0e1424; --card2: #0c1220; --text: #e8f1ff; --muted: #7d8bab;
+      --border: rgba(90,160,255,.11); --grid: rgba(90,160,255,.08); --accent: #3fe0ff; --accent2: #3d7bff; --accent-text: #001018;
+      --pill: #3fe0ff; --pill-text: #001018; --glow: rgba(63,224,255,.35);
+      --ok: #3dffb4; --warn: #ff3d6e; --chip: rgba(110,170,255,.07); --sel: rgba(63,224,255,.1);
+      --sev3: #ff3d6e; --sev2: #ff8a3d; --sev1: #ffd23d;
+      --m0: #ff3d6e; --m1: #ff7a52; --m2: #ffd23d; --m3: #c8ff3d; --m4: #3dffb4; --m5: #3fe0ff;
+      --glass: rgba(5,8,16,.74); --shadow: 0 1px 0 rgba(140,200,255,.07) inset, 0 20px 40px -20px rgba(0,0,0,.85);
     }
   }
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --bg: #07080b; --card: #0f1014; --card-hi: #18191f; --card2: #15161b; --text: #f1efe8; --muted: #8a8a93;
-    --border: rgba(255,255,255,.07); --grid: rgba(255,255,255,.06); --accent: #f4e4a1; --accent2: #8f9cff; --accent-text: #17150c;
-    --pill: #f4e4a1; --pill-text: #17150c; --glow: rgba(244,228,161,.28);
-    --ok: #9be8b4; --warn: #ff6b70; --chip: rgba(255,255,255,.06); --sel: rgba(244,228,161,.1);
-    --sev3: #ff6b70; --sev2: #ffa45c; --sev1: #f4d35e;
-    --m0: #ff5a64; --m1: #ff8f4a; --m2: #f8c84a; --m3: #d6e36a; --m4: #9be8b4; --m5: #6fe0c0;
-    --glass: rgba(12,13,17,.74); --shadow: 0 1px 0 rgba(255,255,255,.05) inset, 0 20px 40px -20px rgba(0,0,0,.8);
+    --bg: #03050b; --card: #080c16; --card-hi: #0e1424; --card2: #0c1220; --text: #e8f1ff; --muted: #7d8bab;
+    --border: rgba(90,160,255,.11); --grid: rgba(90,160,255,.08); --accent: #3fe0ff; --accent2: #3d7bff; --accent-text: #001018;
+    --pill: #3fe0ff; --pill-text: #001018; --glow: rgba(63,224,255,.35);
+    --ok: #3dffb4; --warn: #ff3d6e; --chip: rgba(110,170,255,.07); --sel: rgba(63,224,255,.1);
+    --sev3: #ff3d6e; --sev2: #ff8a3d; --sev1: #ffd23d;
+    --m0: #ff3d6e; --m1: #ff7a52; --m2: #ffd23d; --m3: #c8ff3d; --m4: #3dffb4; --m5: #3fe0ff;
+    --glass: rgba(5,8,16,.74); --shadow: 0 1px 0 rgba(140,200,255,.07) inset, 0 20px 40px -20px rgba(0,0,0,.85);
   }
 
   /* ---------- Base ---------- */
@@ -63,8 +63,8 @@
   }
   body::before {
     content: ""; position: fixed; inset: 0 0 auto 0; height: 460px; z-index: -1; pointer-events: none;
-    background: radial-gradient(90% 70% at 100% -10%, rgba(143,156,255,.16), transparent 60%), radial-gradient(80% 60% at 0% -15%, var(--glow), transparent 60%);
-    opacity: .6;
+    background: radial-gradient(90% 70% at 100% -10%, rgba(61,123,255,.22), transparent 60%), radial-gradient(80% 60% at 0% -15%, rgba(63,224,255,.16), transparent 60%);
+    opacity: .7;
   }
   .num, td.num, .big, .stat .v { font-variant-numeric: tabular-nums; }
   .mono { font-family: var(--mono); font-size: 11.5px; letter-spacing: -.01em; color: var(--muted); }
@@ -118,7 +118,9 @@
   .ch .r { margin-left: auto; font-family: var(--mono); font-size: 11px; letter-spacing: 0; text-transform: none; color: var(--muted); font-weight: 500; display: flex; align-items: center; gap: 6px; }
   .ib { width: 24px; height: 24px; flex: none; border-radius: 8px; background: var(--chip); border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; color: var(--muted); }
   .ib svg { width: 13px; height: 13px; }
-  .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .dot { --c: var(--muted); width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--c); box-shadow: 0 0 0 2px color-mix(in srgb, var(--c) 22%, transparent), 0 0 12px color-mix(in srgb, var(--c) 70%, transparent); }
+  .entry > .dot, .entry > .row > .dot { width: 4px; height: 26px; border-radius: 3px; box-shadow: 0 0 10px color-mix(in srgb, var(--c) 75%, transparent), 0 0 2px var(--c); }
+  .chip .dot, td .dot { width: 7px; height: 7px; }
   .name { font-weight: 650; letter-spacing: -.01em; overflow-wrap: anywhere; }
 
   /* ---------- Bento tiles ---------- */
@@ -180,7 +182,7 @@
   .help .entry a { white-space: nowrap; }
   .help .entry .grow { overflow-wrap: anywhere; }
   #lock { position: fixed; inset: 0; z-index: 100; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
-  [dir=rtl] .entry [style*="margin-left:22px"] { margin-left: 0 !important; margin-right: 22px; }
+  [dir=rtl] .entry [style*="margin-left:16px"] { margin-left: 0 !important; margin-right: 16px; }
   [dir=rtl] .ix { border-left-width: 1px; border-right: 3px solid var(--sev1); }
   [dir=rtl] .ix2 { border-right-color: var(--sev2); } [dir=rtl] .ix3 { border-right-color: var(--sev3); }
   [dir=rtl] .ch .r { margin-left: 0; margin-right: auto; }
@@ -270,7 +272,7 @@
   .chart text { font-family: var(--mono); }
   .tip { position: absolute; pointer-events: none; background: var(--card2); color: var(--text); border: 1px solid var(--border); box-shadow: 0 8px 24px rgba(0,0,0,.35); font-size: 12px; padding: 6px 10px; border-radius: 10px; white-space: nowrap; transform: translate(-50%, -100%); display: none; }
   .bar-bg { height: 6px; background: var(--chip); border-radius: 6px; overflow: hidden; margin-top: 6px; }
-  .bar-bg i { display: block; height: 100%; background: var(--accent2); border-radius: 6px; box-shadow: 0 0 10px var(--accent2); }
+  .bar-bg i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent2), var(--accent)); border-radius: 6px; box-shadow: 0 0 10px var(--glow); }
   .pdftext { white-space: pre-wrap; font-size: 13px; background: var(--card2); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 12px; max-height: 50vh; overflow: auto; }
   .pages canvas, .pages img { width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; background: #fff; }
   mark { background: var(--sel); color: var(--accent); border-radius: 3px; }
