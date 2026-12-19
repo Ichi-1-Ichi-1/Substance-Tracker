@@ -1023,10 +1023,10 @@ function lineChart(el, pts, o) {
   let area = '', run = [];
   const flush = () => { if (run.length) area += `M${x(run[0]).toFixed(1)},${y(o.min)}` + run.map(i => `L${x(i).toFixed(1)},${y(pts[i].v).toFixed(1)}`).join('') + `L${x(run[run.length - 1]).toFixed(1)},${y(o.min)}Z`; run = []; };
   pts.forEach((p, i) => { if (p.v == null) flush(); else run.push(i); }); flush();
-  s += `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".22"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient>
+  s += `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".12"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient>
     <linearGradient id="${gid}l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="var(--accent2)"/><stop offset="1" stop-color="var(--accent)"/></linearGradient></defs>`;
   s += `<path d="${area}" fill="url(#${gid})"/>`;
-  s += `<path d="${path}" fill="none" stroke="url(#${gid}l)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" style="filter:drop-shadow(0 0 6px var(--glow))"/>`;
+  s += `<path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
   if (pts.length <= 45) pts.forEach((p, i) => { if (p.v != null) s += `<circle cx="${x(i)}" cy="${y(p.v)}" r="3" fill="var(--card)" stroke="var(--accent)" stroke-width="2"/>`; });
   s += `<line id="xh" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/>`;
   s += `<circle id="xp" r="5" fill="var(--accent)" stroke="var(--card)" stroke-width="2" visibility="hidden"/>`;
