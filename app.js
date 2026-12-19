@@ -443,10 +443,10 @@ async function renderDay() {
   const sys = sysAll.filter(x => !logs.some(l => pkKey(l.name) === x.name));
   if (sys.length) html += `<div class="card">${cardHead('pulse', tr('Im System'), tr('wirkt noch nach'))}` + sys.map(x => {
     const lv = levelAt(x.name, dayEnd);
-    return `<div class="entry" onclick="showLevel(${esc(JSON.stringify(x.name))})" style="cursor:pointer"><div class="row"><div class="dot" style="--c:${esc(colorOf(x.l))}"></div><div class="grow name">${esc(x.name)}</div>
+    return `<div class="entry" onclick="showLevel(${esc(JSON.stringify(x.name))})" style="cursor:pointer"><div class="row"><div class="grow name">${esc(x.name)}</div>
       <span class="mono">${fmtLeft(x.left)} ›</span></div>
-      <div class="muted" style="margin-left:16px">${tr('zuletzt')} ${fmtDay(x.d)}${x.l.amount != null ? ' · ' + fmtNum(x.l.amount) + ' ' + esc(tr(x.l.unit)) : ''}${lv ? ' · ' + pkShort(lv) : ''}</div>
-      <div class="bar-bg" style="margin-left:16px"><i style="width:${Math.round(x.left / x.win * 100)}%;background:${esc(colorOf(x.l))};box-shadow:0 0 10px ${esc(colorOf(x.l))}"></i></div></div>`;
+      <div class="muted">${tr('zuletzt')} ${fmtDay(x.d)}${x.l.amount != null ? ' · ' + fmtNum(x.l.amount) + ' ' + esc(tr(x.l.unit)) : ''}${lv ? ' · ' + pkShort(lv) : ''}</div>
+      <div class="bar-bg"><i style="width:${Math.round(x.left / x.win * 100)}%"></i></div></div>`;
   }).join('') + `</div>`;
 
   // Interactions among what is taken, planned or still active on this day
@@ -463,8 +463,7 @@ async function renderDay() {
     html += `<div class="card">${cardHead('check', tr('Plan'), tr('{a} von {b}', { a: handled, b: due.length }))}`;
     for (const s of due) {
       const done = logs.filter(l => l.subId === s.id).length, need = s.timesPerDay || 1, skipped = isSkipped(s, k);
-      html += `<div class="entry row" style="${skipped ? 'opacity:.5' : ''}"><div class="dot" style="--c:${esc(col(s.color))}"></div>
-        <div class="grow"><div class="name" style="${done >= need ? 'opacity:.6' : ''}">${esc(s.name)}</div><div class="muted">${doseText(s, s.dose)} · ${FORMS[s.form]}</div></div>
+      html += `<div class="entry row" style="${skipped ? 'opacity:.5' : ''}">        <div class="grow"><div class="name" style="${done >= need ? 'opacity:.6' : ''}">${esc(s.name)}</div><div class="muted">${doseText(s, s.dose)} · ${FORMS[s.form]}</div></div>
         ${skipped ? `<span class="muted">${tr('ausgelassen')}</span><button class="btn small ghost" aria-label="${tr('Rückgängig')}" onclick="setSkipped('${s.id}','${k}',false);save();renderDay()">↺</button>`
           : done >= need ? `<span class="ck on" role="img" aria-label="${tr('erledigt')}">${ICON.tick}</span>`
           : `<button class="btn small ghost" aria-label="${tr('Nicht genommen')}" onclick="skipDialog('${s.id}','${k}')">✕</button><button class="ck" aria-label="${tr('Erledigt')}" onclick="quickLog('${s.id}')">${need > 1 ? `${done}/${need}` : ''}</button>`}</div>`;
@@ -478,7 +477,7 @@ async function renderDay() {
   if (isToday) {
     const open = openItems(k);
     if (open.length) html += `<div class="card">${cardHead('clock', `${tr('Offen')} <span class="muted">${tr('letzte 7 Tage')}</span>`, `<button class="btn small" onclick="skipAllOpen()">${tr('Alle ausblenden')}</button>`)}` + open.map(({ s, d }) =>
-      `<div class="entry row"><div class="dot" style="--c:${esc(col(s.color))}"></div><div class="grow"><div class="name">${esc(s.name)}</div><div class="muted">${fmtDay(d)} · ${doseText(s, s.dose)}</div></div>
+      `<div class="entry row"><div class="grow"><div class="name">${esc(s.name)}</div><div class="muted">${fmtDay(d)} · ${doseText(s, s.dose)}</div></div>
         <button class="btn small ghost" aria-label="${tr('Nicht genommen')}" onclick="skipDialog('${s.id}','${d}')">✕</button>
         <button class="ck" aria-label="${tr('Erledigt')}" onclick="curDay='${d}';quickLog('${s.id}');curDay=todayKey();renderDay()"></button></div>`).join('') + `</div>`;
   }
@@ -487,8 +486,8 @@ async function renderDay() {
   const quick = db.substances.filter((s, i, all) => s.active && !due.some(d => d.name === s.name) && all.findIndex(x => x.active && x.name === s.name) === i);
   recentFree = pastFree().filter(r => !db.substances.some(s => s.name.toLowerCase() === r.l.name.toLowerCase())).slice(0, 6).map(r => presetOf(r.l));
   html += `<div class="card">${cardHead('plus', tr('Eingetragen'), logs.length || '')}${logs.map(logRow).join('')}
-    <div class="chips">${quick.map(s => `<button class="chip" onclick="editLog(null,'${s.id}')"><i class="dot" style="--c:${esc(col(s.color))}"></i>${esc(s.name)}</button>`).join('')}
-    ${recentFree.map((p, i) => `<button class="chip" onclick="editLog(null,null,recentFree[${i}])"><i class="dot" style="--c:${esc(colorOf(p))}"></i>${esc(p.name)}${p.amount != null ? ` <span class="mono">${fmtNum(p.amount)} ${esc(tr(p.unit))}</span>` : ''}</button>`).join('')}
+    <div class="chips">${quick.map(s => `<button class="chip" onclick="editLog(null,'${s.id}')">${esc(s.name)}</button>`).join('')}
+    ${recentFree.map((p, i) => `<button class="chip" onclick="editLog(null,null,recentFree[${i}])">${esc(p.name)}${p.amount != null ? ` <span class="mono">${fmtNum(p.amount)} ${esc(tr(p.unit))}</span>` : ''}</button>`).join('')}
     <button class="chip on" onclick="editLog()">＋ ${tr('Anderes eintragen')}</button></div></div>`;
 
   // ---- Journal ----
@@ -508,7 +507,7 @@ async function renderDay() {
     const upcoming = db.substances.filter(s => s.active && s.mode !== 'asneeded')
       .map(s => ({ s, n: nextDue(s, addDays(k, 1)) })).filter(x => x.n).sort((a, b) => a.n.localeCompare(b.n)).slice(0, 8);
     if (upcoming.length) html += `<div class="card">${cardHead('clock', tr('Als Nächstes'))}` + upcoming.map(({ s, n }) =>
-      `<div class="entry row"><div class="dot" style="--c:${esc(col(s.color))}"></div><div class="grow name">${esc(s.name)}</div><span class="mono">${fmtDay(n)}</span></div>`).join('') + `</div>`;
+      `<div class="entry row"><div class="grow name">${esc(s.name)}</div><span class="mono">${fmtDay(n)}</span></div>`).join('') + `</div>`;
   }
 
   // ---- Nutrition ----
@@ -538,8 +537,7 @@ async function renderFiles(k) {
 
 function logRow(l) {
   return `<div class="entry row">
-    <div class="dot" style="--c:${esc(colorOf(l))}"></div>
-    <div class="grow"><div class="name">${esc(l.name)} <span class="muted">${l.amount != null ? fmtNum(l.amount) + ' ' + esc(tr(l.unit)) : ''}</span></div>
+        <div class="grow"><div class="name">${esc(l.name)} <span class="muted">${l.amount != null ? fmtNum(l.amount) + ' ' + esc(tr(l.unit)) : ''}</span></div>
       <div class="muted">${fmtTime(l.time)} · ${CATS[l.category] || ''}${l.site ? ' · ' + esc(tr(l.site)) : ''}${l.note ? ' · ' + esc(l.note) : ''}</div></div>
     <button class="btn small" onclick="editLog('${l.id}')">✎</button></div>`;
 }
@@ -876,7 +874,7 @@ async function renderHistory() {
   html += `<h2>${tr('Diesen Monat')}</h2><div class="card">
     <div class="muted">${moods.length ? tr('Stimmung Ø {a} an {n} Tagen', { a: fmtNum(moods.reduce((a, b) => a + b, 0) / moods.length, 1), n: moods.length }) : tr('Keine Stimmung erfasst')}</div>
     ${Object.keys(totals).length ? `<table style="margin-top:8px"><tr><th>${tr('Was')}</th><th class="num">${tr('Anzahl')}</th><th class="num">${tr('Gesamt')}</th></tr>
-      ${Object.values(totals).sort((a, b) => a.name.localeCompare(b.name)).map(t => `<tr><td><span class="row" style="gap:6px"><i class="dot" style="--c:${esc(t.color)}"></i>${esc(t.name)}</span></td><td class="num">${t.n}×</td><td class="num">${t.sum ? fmtNum(t.sum) + ' ' + esc(tr(t.unit)) : '–'}</td></tr>`).join('')}</table>` : ''}
+      ${Object.values(totals).sort((a, b) => a.name.localeCompare(b.name)).map(t => `<tr><td><span class="row" style="gap:6px">${esc(t.name)}</span></td><td class="num">${t.n}×</td><td class="num">${t.sum ? fmtNum(t.sum) + ' ' + esc(tr(t.unit)) : '–'}</td></tr>`).join('')}</table>` : ''}
   </div>`;
 
   const notes = Object.keys(db.days).filter(k => k.startsWith(calMonth) && db.days[k].note).sort().reverse();
@@ -983,7 +981,7 @@ function moodSubstances(days) {
     const rows = names.map(n => ({ n, c: taken[n].color, hit: sel.filter(k => taken[n].days.has(k)).length })).filter(r => r.hit).sort((a, b) => b.hit - a.hit);
     html += `<div style="margin-top:12px"><b>${MOODS[moodPick][0]} ${moodPick} – ${MOODS[moodPick][1]}</b> <span class="muted">${tr('an {n} Tagen', { n: sel.length })}</span></div>`;
     html += !sel.length ? `<div class="muted">${tr('Keine Tage mit diesem Smiley im Zeitraum.')}</div>`
-      : rows.length ? `<table style="margin-top:6px">${rows.map(r => `<tr><td><span class="row" style="gap:6px"><i class="dot" style="--c:${esc(r.c)}"></i>${esc(r.n)}</span></td><td class="num">${tr('{a} von {b}', { a: r.hit, b: sel.length })}</td><td class="num muted">${Math.round(r.hit / sel.length * 100)} %</td></tr>`).join('')}</table>`
+      : rows.length ? `<table style="margin-top:6px">${rows.map(r => `<tr><td><span class="row" style="gap:6px">${esc(r.n)}</span></td><td class="num">${tr('{a} von {b}', { a: r.hit, b: sel.length })}</td><td class="num muted">${Math.round(r.hit / sel.length * 100)} %</td></tr>`).join('')}</table>`
       : `<div class="muted">${tr('An diesen Tagen nichts eingetragen.')}</div>`;
     html += sel.length ? `<div class="chips" style="margin-top:10px">${sel.slice(-14).reverse().map(k => `<button class="chip" onclick="openDay('${k}')">${parseDay(k).toLocaleDateString(LOCALE, { day: '2-digit', month: '2-digit' })}</button>`).join('')}</div>` : '';
   }
@@ -995,7 +993,7 @@ function moodSubstances(days) {
     html += `<div style="margin-top:16px"><b>${tr('Ø Stimmung mit / ohne')}</b></div>
       <table style="margin-top:6px"><tr><th>${tr('Substanz')}</th><th class="num">${tr('mit')}</th><th class="num">${tr('ohne')}</th><th class="num">${tr('Diff.')}</th></tr>
       ${cmp.map(r => { const d = r.w != null && r.wo != null ? r.w - r.wo : null;
-        return `<tr><td><span class="row" style="gap:6px"><i class="dot" style="--c:${esc(r.c)}"></i>${esc(r.n)}${depRuleFor(lookup(r.n)) ? ' ⚠️' : ''}</span><div class="muted">${tr('{n} Tage', { n: r.nw })}</div></td><td class="num">${fmtNum(r.w, 1)}</td><td class="num">${fmtNum(r.wo, 1)}</td><td class="num">${diffHtml(d)}</td></tr>`; }).join('')}</table>
+        return `<tr><td><span class="row" style="gap:6px">${esc(r.n)}${depRuleFor(lookup(r.n)) ? ' ⚠️' : ''}</span><div class="muted">${tr('{n} Tage', { n: r.nw })}</div></td><td class="num">${fmtNum(r.w, 1)}</td><td class="num">${fmtNum(r.wo, 1)}</td><td class="num">${diffHtml(d)}</td></tr>`; }).join('')}</table>
       ${cmp.some(r => depRuleFor(lookup(r.n)) && r.w != null && r.wo != null && r.w > r.wo) ? `<div class="ix ix2" style="margin-top:10px"><b>⚠️ ${tr('Vorsicht beim Deuten')}</b><div class="muted" style="color:var(--text)">${tr('Bei Substanzen mit Abhängigkeitspotenzial (⚠️) ist eine bessere Stimmung an Konsumtagen kein Beleg, dass sie dir guttun. Bei Gewöhnung fühlen sich die Tage ohne schlechter an – durch Entzug, Craving oder Crash. Achte darauf, ob deine Stimmung insgesamt über Wochen sinkt.')}</div></div>` : ''}
       <div class="muted" style="margin-top:8px">${tr('Zählt nur Tage mit Smiley.')} ${tr(withAfter ? 'Mit Nachwirkung: zählt auch die Tage danach (einstellbar im Plan).' : 'Nur der Tag der Einnahme.')}</div>`;
   }
@@ -1067,8 +1065,7 @@ function renderPlan() {
     for (const s of list) {
       const weekly = weeklyDose(s);
       html += `<div class="entry row" style="${s.active ? '' : 'opacity:.55'}">
-        <div class="dot" style="--c:${esc(col(s.color))}"></div>
-        <div class="grow"><div class="name">${esc(s.name)}${s.active ? '' : ` <span class="muted">(${tr('pausiert')})</span>`}</div>
+                <div class="grow"><div class="name">${esc(s.name)}${s.active ? '' : ` <span class="muted">(${tr('pausiert')})</span>`}</div>
           <div class="muted">${doseText(s, s.dose)} · ${scheduleText(s)} · ${FORMS[s.form]}</div>
           ${weekly != null ? `<div class="muted">≈ ${fmtNum(weekly)} ${esc(tr(s.unit))} / ${tr('Woche')} (${tr('geplant')})</div>` : ''}
           ${activeDays(s.name) ? `<div class="muted">${tr('wirkt {n} Tage nach', { n: activeDays(s.name) })}</div>` : ''}
