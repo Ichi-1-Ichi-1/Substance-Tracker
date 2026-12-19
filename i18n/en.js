@@ -190,5 +190,6 @@ I18N_ADD('en', [
 /*563*/ "slow metabolisers", "active metabolite", "with metabolite", "longest ester", "liver stores", "carnosine stores", "stores", "body", "blood", "tissue",
 /*573*/ "digestion", "enzyme inhibition", "effect", "metabolite", "unclear", "uncertain", "very variable", "variable", "dose-dependent", "at high doses",
 /*583*/ "over months", "months", "years", "weeks", "days", "hours", "hour", "minutes", "h", "min", "short", "long", "to", "inj.", "animal data", "per hour",
-/*599*/ "elimination", "occasional use", "with heavy use", "pH-dependent", "usually", "smoked", "a few", "as", "at", "very", "potent", "longer", "ingredient"
+/*599*/ "elimination", "occasional use", "with heavy use", "pH-dependent", "usually", "smoked", "a few", "as", "at", "very", "potent", "longer", "ingredient",
+/*612*/ "Reads calories and macros that apps like MyFitnessPal or FDDB save to Apple Health. Read-only – the data stays on your device.", "Import from Apple Health", "Source: {s}", "Import automatically (today & yesterday)", "Apple Health is not available on this device", "No data found. Does your nutrition app write to Apple Health, and is read access allowed (Settings → Health → Data Access & Devices)?", "Replace values you entered with Apple Health data?", "Imported from Apple Health"
 ]);

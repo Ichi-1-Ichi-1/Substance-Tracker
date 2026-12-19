@@ -30,6 +30,10 @@
 	<string>Substance Tracker nutzt die Kamera nur, wenn du ein Foto (z. B. eines Befunds) an einen Tag anhängst. Fotos bleiben auf deinem Gerät.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Substance Tracker nutzt Face ID, damit nur du dein Tagebuch öffnen kannst.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Substance Tracker liest auf Wunsch Kalorien, Protein, Kohlenhydrate und Fett, die andere Apps (z. B. MyFitnessPal oder FDDB) in Apple Health eingetragen haben, und zeigt sie unter Ernährung an. Die Daten bleiben auf deinem Gerät.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Substance Tracker schreibt keine Daten in Apple Health.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Substance Tracker greift nur auf Fotos zu, die du selbst auswählst, um sie an einen Tag anzuhängen. Fotos bleiben auf deinem Gerät.</string>
 	<key>UIApplicationSceneManifest</key>

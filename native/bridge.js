@@ -5,6 +5,7 @@ import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { NativeBiometric } from '@capgo/capacitor-native-biometric';
+import { Health } from 'capacitor-health';
 
 window.Native = {
   isNative: Capacitor.isNativePlatform(),
@@ -26,6 +27,26 @@ window.Native = {
     const pending = await LocalNotifications.getPending();
     if (pending.notifications.length) await LocalNotifications.cancel({ notifications: pending.notifications.map(n => ({ id: n.id })) });
     if (list.length) await LocalNotifications.schedule({ notifications: list.map(n => ({ ...n, schedule: { at: n.at, allowWhileIdle: true } })) });
+  },
+
+  // Apple Health: read-only access to nutrition logged by other apps (MyFitnessPal, FDDB, Yazio, …).
+  async healthAvailable() {
+    try { return (await Health.isHealthAvailable()).available; } catch (e) { return false; }
+  },
+  async healthAuthorize() {
+    await Health.requestHealthPermissions({ permissions: ['READ_NUTRITION'] });
+  },
+  // Sum of energy and macros logged between start and end (ISO strings); null where nothing was logged.
+  async healthNutrition(start, end) {
+    const { entries } = await Health.queryNutrition({ startDate: start, endDate: end, includeUngroupedSamples: true });
+    const sum = { kcal: null, protein: null, carbs: null, fat: null }, sources = new Set();
+    const add = (k, v) => { if (typeof v === 'number' && isFinite(v)) { sum[k] = (sum[k] || 0) + v; return true; } return false; };
+    for (const e of entries || []) {
+      const m = e.macros || {};
+      const hit = [add('kcal', e.energyKcal), add('protein', m.proteinG), add('carbs', m.carbohydratesG), add('fat', m.fatG)].some(Boolean);
+      if (hit) sources.add(e.sourceName || e.sourceBundleId);
+    }
+    return { ...sum, sources: [...sources] };
   },
 
   async biometryAvailable() {

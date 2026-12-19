@@ -190,5 +190,6 @@ I18N_ADD('fr', [
 /*563*/ "métaboliseurs lents", "métabolite actif", "avec métabolite", "ester le plus long", "réserves hépatiques", "réserves de carnosine", "réserves", "corps", "sang", "tissus",
 /*573*/ "digestion", "inhibition enzymatique", "effet", "métabolite", "incertain", "incertain", "très variable", "variable", "dose-dépendant", "à forte dose",
 /*583*/ "pendant des mois", "mois", "ans", "semaines", "jours", "heures", "heure", "minutes", "h", "min", "court", "long", "à", "inj.", "données animales", "par heure",
-/*599*/ "élimination", "usage occasionnel", "en usage prolongé", "selon le pH", "en général", "fumé", "quelques", "comme", "à", "très", "puissant", "plus long", "composant"
+/*599*/ "élimination", "usage occasionnel", "en usage prolongé", "selon le pH", "en général", "fumé", "quelques", "comme", "à", "très", "puissant", "plus long", "composant",
+/*612*/ "Lit les calories et macros que des apps comme MyFitnessPal ou FDDB enregistrent dans Apple Santé. Lecture seule – les données restent sur l’appareil.", "Importer depuis Apple Santé", "Source : {s}", "Importer automatiquement (aujourd’hui et hier)", "Apple Santé n’est pas disponible sur cet appareil", "Aucune donnée. Ton app de nutrition écrit-elle dans Apple Santé et l’accès en lecture est-il autorisé (Réglages → Santé → Accès aux données et appareils) ?", "Remplacer les valeurs saisies par les données d’Apple Santé ?", "Importé depuis Apple Santé"
 ]);

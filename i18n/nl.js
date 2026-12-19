@@ -190,5 +190,6 @@ I18N_ADD('nl', [
 /*563*/ "trage metaboliseerders", "actieve metaboliet", "met metaboliet", "langste ester", "levervoorraad", "carnosinevoorraad", "voorraad", "lichaam", "bloed", "weefsel",
 /*573*/ "vertering", "enzymremming", "effect", "metaboliet", "onduidelijk", "onzeker", "zeer variabel", "variabel", "dosisafhankelijk", "bij hoge doses",
 /*583*/ "maandenlang", "maanden", "jaren", "weken", "dagen", "uren", "uur", "minuten", "u", "min", "kort", "lang", "tot", "inj.", "dierproeven", "per uur",
-/*599*/ "afbraak", "af en toe gebruik", "bij langdurig gebruik", "pH-afhankelijk", "meestal", "gerookt", "enkele", "als", "bij", "zeer", "potent", "langer", "bestanddeel"
+/*599*/ "afbraak", "af en toe gebruik", "bij langdurig gebruik", "pH-afhankelijk", "meestal", "gerookt", "enkele", "als", "bij", "zeer", "potent", "langer", "bestanddeel",
+/*612*/ "Leest calorieën en macro’s die apps als MyFitnessPal of FDDB in Apple Gezondheid opslaan. Alleen lezen – de gegevens blijven op je apparaat.", "Uit Apple Gezondheid overnemen", "Bron: {s}", "Automatisch overnemen (vandaag & gisteren)", "Apple Gezondheid is niet beschikbaar op dit apparaat", "Geen gegevens gevonden. Schrijft je voedingsapp naar Apple Gezondheid en is leestoegang toegestaan (Instellingen → Gezondheid → Gegevenstoegang en apparaten)?", "Ingevoerde waarden vervangen door gegevens uit Apple Gezondheid?", "Overgenomen uit Apple Gezondheid"
 ]);

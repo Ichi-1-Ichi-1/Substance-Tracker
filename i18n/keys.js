@@ -613,5 +613,13 @@ window.I18N_KEYS = [
   /*609*/ "potent",
   /*610*/ "länger",
   /*611*/ "Inhaltsstoff",
+  /*612*/ "Liest Kalorien und Makros, die z. B. MyFitnessPal oder FDDB in Apple Health speichern. Nur lesen – die Daten bleiben auf dem Gerät.",
+  /*613*/ "Aus Apple Health übernehmen",
+  /*614*/ "Quelle: {s}",
+  /*615*/ "Automatisch übernehmen (heute & gestern)",
+  /*616*/ "Apple Health ist auf diesem Gerät nicht verfügbar",
+  /*617*/ "Keine Daten gefunden. Trägt deine Ernährungs-App in Apple Health ein und ist der Lesezugriff erlaubt (Einstellungen → Health → Datenzugriff)?",
+  /*618*/ "Bereits eingetragene Werte mit Apple-Health-Daten ersetzen?",
+  /*619*/ "Aus Apple Health übernommen",
 ];
 window.I18N_RANGE_TOKENS = ["vom Körper reguliert", "je nach Wirkstoff", "je nach Vitamin", "je nach Inhaltsstoff", "nicht anwendbar", "langsame Verstoffwechsler", "aktiver Metabolit", "mit Metabolit", "längster Ester", "Leberspeicher", "Carnosin-Speicher", "Speicher", "Körper", "Blut", "Gewebe", "Verdauung", "Enzymhemmung", "Wirkung", "Metabolit", "unklar", "unsicher", "sehr variabel", "variabel", "dosisabhängig", "bei hohen Dosen", "über Monate", "Monate", "Jahre", "Wochen", "Tage", "Stunden", "Stunde", "Minuten", "Std.", "Min.", "kurz", "lang", "bis", "oral", "Inj.", "Tierdaten", "pro Stunde", "Abbau", "gelegentlich", "bei Dauerkonsum", "pH-abhängig", "meist", "geraucht", "wenige", "als", "bei", "sehr", "potent", "länger", "Inhaltsstoff"];

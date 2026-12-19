@@ -445,10 +445,61 @@ function renderFood() {
       ${g.kcalGoal ? `<div class="muted mono" style="margin-top:12px">${fmtNum(day.kcal || 0, 0)} / ${fmtNum(g.kcalGoal, 0)} kcal</div><div class="bar-bg" id="kcalBar"><i style="width:${Math.min(100, (day.kcal || 0) / g.kcalGoal * 100)}%"></i></div>` : ''}
       ${g.proteinGoal ? `<div class="muted mono" style="margin-top:8px">${fmtNum(day.protein || 0, 0)} / ${fmtNum(g.proteinGoal, 0)} ${tr('g Protein')}</div><div class="bar-bg" id="protBar"><i style="width:${Math.min(100, (day.protein || 0) / g.proteinGoal * 100)}%"></i></div>` : ''}
     </div>`;
+  if (NATIVE) {
+    const src = (day.healthSrc || []).join(', ');
+    html += `<div class="card">${cardHead('pulse', 'Apple Health')}
+      <p class="muted" style="margin:0 0 12px">${tr('Liest Kalorien und Makros, die z. B. MyFitnessPal oder FDDB in Apple Health speichern. Nur lesen – die Daten bleiben auf dem Gerät.')}</p>
+      <button class="btn primary" style="width:100%" onclick="healthImport(curDay,true)">${tr('Aus Apple Health übernehmen')}</button>
+      ${src ? `<div class="muted mono" style="margin-top:10px">${tr('Quelle: {s}', { s: esc(src) })}</div>` : ''}
+      <label style="margin-top:12px"><input type="checkbox" ${prefGet('st-health-auto', false) ? 'checked' : ''} onchange="prefSet('st-health-auto', this.checked); if (this.checked) healthAuto(true)"> ${tr('Automatisch übernehmen (heute & gestern)')}</label>
+    </div>`;
+  }
   const week = Array.from({ length: 7 }, (_, i) => addDays(k, -i - 1));
   html += `<div class="card">${cardHead('clock', tr('letzte 7 Tage'))}<table><tr><th></th><th class="num">kcal</th><th class="num">${tr('Protein g')}</th></tr>
     ${week.map(w => { const d = peekDay(w); return `<tr onclick="curDay='${w}';render()" style="cursor:pointer"><td>${fmtDay(w)}</td><td class="num">${d.kcal != null ? fmtNum(d.kcal, 0) : '–'}</td><td class="num">${d.protein != null ? fmtNum(d.protein, 0) : '–'}</td></tr>`; }).join('')}</table></div>`;
   $('#view').innerHTML = html;
+  if (NATIVE && prefGet('st-health-auto', false)) healthAuto();
+}
+
+// ---------- Apple Health (iOS app only, read-only) ----------
+const HEALTH_FIELDS = ['kcal', 'protein', 'carbs', 'fat'];
+let healthAsked = false, healthBusy = false, healthLast = 0;
+async function healthReady(quiet) {
+  if (!NATIVE || !window.Native.healthAvailable) return false;
+  if (!(await window.Native.healthAvailable())) { if (!quiet) toast(tr('Apple Health ist auf diesem Gerät nicht verfügbar')); return false; }
+  if (!healthAsked) { try { await window.Native.healthAuthorize(); healthAsked = true; } catch (e) { if (!quiet) toast(tr('Apple Health ist auf diesem Gerät nicht verfügbar')); return false; } }
+  return true;
+}
+// force = explicit tap: overwrites. Otherwise only fills empty fields or fields that came from Health before.
+async function healthImport(k, force) {
+  if (!(await healthReady(!force))) return false;
+  const start = parseDay(k), end = new Date(start); end.setDate(end.getDate() + 1);
+  let r;
+  try { r = await window.Native.healthNutrition(start.toISOString(), end.toISOString()); }
+  catch (e) { if (force) toast(tr('Apple Health ist auf diesem Gerät nicht verfügbar')); return false; }
+  const have = HEALTH_FIELDS.filter(f => r[f] != null);
+  if (!have.length) { if (force) toast(tr('Keine Daten gefunden. Trägt deine Ernährungs-App in Apple Health ein und ist der Lesezugriff erlaubt (Einstellungen → Health → Datenzugriff)?')); return false; }
+  const cur = peekDay(k), from = cur.healthFields || [];
+  if (force && have.some(f => cur[f] != null && !from.includes(f) && cur[f] !== Math.round(r[f])) && !confirm(tr('Bereits eingetragene Werte mit Apple-Health-Daten ersetzen?'))) return false;
+  const day = getDay(k); let changed = false;
+  const fields = new Set(from);
+  for (const f of have) {
+    if (!force && day[f] != null && !from.includes(f)) continue;
+    const v = Math.round(r[f]);
+    if (day[f] !== v) { day[f] = v; changed = true; }
+    fields.add(f);
+  }
+  day.healthFields = [...fields];
+  if (r.sources && r.sources.length) day.healthSrc = r.sources;
+  await save();
+  if (force) toast(tr('Aus Apple Health übernommen'));
+  if ((changed || force) && tab === 'food' && curDay === k) render();
+  return changed;
+}
+async function healthAuto(now) {
+  if (healthBusy || (!now && Date.now() - healthLast < 60000)) return;
+  healthBusy = true; healthLast = Date.now();
+  try { for (const k of [todayKey(), addDays(todayKey(), -1)]) await healthImport(k, false); } finally { healthBusy = false; }
 }
 
 function render() {
@@ -592,6 +643,7 @@ function setMood(i) {
 function setDayField(f, v) {
   const day = getDay(curDay), g = db.settings;
   day[f] = num(v);
+  if (day.healthFields) day.healthFields = day.healthFields.filter(x => x !== f);
   save();
   const bar = (id, val, goal, unit) => { const el = $(id); if (el) { el.querySelector('i').style.width = Math.min(100, (val || 0) / goal * 100) + '%'; el.previousElementSibling.textContent = `${fmtNum(val || 0, 0)} / ${fmtNum(goal, 0)} ${unit}`; } };
   if (g.kcalGoal) bar('#kcalBar', day.kcal, g.kcalGoal, 'kcal');
@@ -1548,6 +1600,7 @@ function setTheme(t) {
   let lastDay = todayKey();
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && todayKey() !== lastDay) { if (curDay === lastDay) curDay = todayKey(); lastDay = todayKey(); render(); }
+    if (document.visibilityState === 'visible' && NATIVE && db.settings.calories && prefGet('st-health-auto', false)) healthAuto();
   });
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

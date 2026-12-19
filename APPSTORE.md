@@ -184,6 +184,7 @@ Zusätzlich in der App: Altersbestätigung (18+) beim ersten Start. Ist umgesetz
 - **Data Collection:** „We do not collect data from this app“ → Label **„Data Not Collected“**
 - Kein Tracking, keine Drittanbieter-SDKs
 - Gesundheitsdaten werden nur lokal gespeichert, deshalb gibt es nach Apple-Definition nichts anzugeben
+- Apple Health (HealthKit): optional, nur **lesend** (kcal, Protein, Kohlenhydrate, Fett), Daten bleiben auf dem Gerät. In App Store Connect bleibt es bei „Data Not Collected“. HealthKit-Fähigkeit muss auf der App-ID aktiv sein (Guideline 5.1.3: keine Werbung und keine iCloud-Speicherung von Health-Daten)
 - Datenschutz-URL: siehe oben (Platzhalter für Name, Anschrift und E-Mail ausfüllen; ein Impressum ist in DE Pflicht, sobald die App geschäftsmäßig angeboten wird)
 
 ---
@@ -206,6 +207,10 @@ benzodiazepines/alcohol), plus emergency and counselling numbers (More > Help & 
   support page; users are advised to consult a physician (Guideline 1.4.1).
 - All data is stored on-device only. No account, no server, no analytics, no tracking
   (Guidelines 5.1.1 / 5.1.3).
+- HealthKit: optional and read-only. In the Nutrition tab the user can tap "Import from Apple
+  Health" to read dietary energy, protein, carbohydrates and fat (e.g. written by
+  MyFitnessPal or FDDB) for that day. Nothing is written to HealthKit, nothing leaves the
+  device, no HealthKit data is used for advertising or stored in iCloud.
 - Age rating 18+; an age confirmation is shown on first launch.
 - No login is required. A demo backup can be loaded via More > Load backup: [LINK ZUR DEMO-DATEI]
 ```
@@ -241,7 +246,7 @@ Stand meines Wissens, vor der Einreichung im App Store gegenprüfen.
 | **Altersfreigabe** | Pflicht | ✅ 18+ + In-App-Bestätigung |
 | **4.2** Mindestfunktionalität (reine Web-Hülle wird oft abgelehnt) | mittel | ✅ Native iOS-App mit lokal gebündelten Dateien (kein Laden einer Website), Erinnerungen per Mitteilung, Face-ID-Sperre, iOS-Teilen-Menü, voll offline |
 | **Privacy Manifest** (PrivacyInfo.xcprivacy) | Pflicht | ✅ kein Tracking, keine Datenerhebung, API-Gründe angegeben |
-| **Berechtigungstexte** (Face ID, Kamera, Fotos) | Pflicht | ✅ auf Deutsch, mit konkretem Zweck |
+| **Berechtigungstexte** (Face ID, Kamera, Fotos, Apple Health) | Pflicht | ✅ auf Deutsch, mit konkretem Zweck |
 | **Exportkontrolle** (Verschlüsselung) | Pflicht | ✅ `ITSAppUsesNonExemptEncryption = NO` |
 | **App-Icon 1024 px ohne Transparenz, eigener Startbildschirm** | Pflicht | ✅ |
 | **Nur iPhone, Hochformat** | – | ✅ keine iPad-Screenshots nötig |
@@ -253,7 +258,7 @@ Stand meines Wissens, vor der Einreichung im App Store gegenprüfen.
 
 **Erledigt (im Repo):**
 - Native iOS-App mit Capacitor 8 (`ios/`), alle Dateien lokal gebündelt
-- Native Funktionen: tägliche Erinnerung (ohne Substanznamen auf dem Sperrbildschirm), App-Sperre mit Face ID / Code, Backup und Export über das iOS-Teilen-Menü
+- Native Funktionen: tägliche Erinnerung (ohne Substanznamen auf dem Sperrbildschirm), App-Sperre mit Face ID / Code, Backup und Export über das iOS-Teilen-Menü, optionaler Ernährungs-Import aus Apple Health (nur lesend)
 - Privacy Manifest, Berechtigungstexte, Exportkontrolle, Icon, Startbildschirm
 - Automatischer Build auf GitHub (`.github/workflows/ios.yml`): Jeder Push wird auf einem Mac kompiliert. Ein manueller Lauf mit „testflight“ signiert die App und lädt sie zu TestFlight hoch. Dafür braucht es **keinen eigenen Mac**.
 
