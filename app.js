@@ -717,12 +717,81 @@ function editLog(id, presetSub, preset) {
     <select name="site"><option value="">–</option>${SITES.map(x => `<option value="${x}" ${l && l.site === x ? 'selected' : ''}>${tr(x)}</option>`).join('')}</select>
     <div class="muted" style="margin-top:4px">${tr('Am längsten nicht benutzt')}: ${esc(tr(suggestSite()))}</div>
     <label>${tr('Notiz')}</label><input name="note" value="${esc(l ? l.note : '')}" placeholder="${tr('z. B. PIP, Charge, Wirkung')}">
+    ${l ? '' : `<label class="planTog" style="margin-top:16px"><input type="checkbox" name="planOn"> ${tr('Ab jetzt regelmäßig nehmen')}</label>
+    <div id="planBox" style="display:none">
+      <div class="muted" id="planNow" style="margin:4px 0 8px"></div>
+      <label>${tr('Rhythmus')}</label>
+      <select name="pMode"><option value="weekdays">${tr('Bestimmte Wochentage')}</option><option value="daily">${tr('Täglich')}</option><option value="interval">${tr('Alle X Tage')}</option></select>
+      <div id="pWdBox"><div class="days" style="margin-top:8px">${[1, 2, 3, 4, 5, 6, 0].map(d => `<label><input type="checkbox" name="pwd" value="${d}">${WEEKDAYS[d]}</label>`).join('')}</div></div>
+      <div id="pIvBox"><label>${tr('Alle wie viele Tage? (1 = täglich, 3,5 = E3.5D, 7 = wöchentlich)')}</label><input name="pIv" inputmode="decimal" value="2"></div>
+      <div class="grid2">
+        <div><label>${tr('Start')}</label><input name="pStart" type="date" value="${curDay > todayKey() ? curDay : todayKey()}"></div>
+        <div><label>${tr('Bis (optional)')}</label><input name="pEnd" type="date"></div>
+      </div>
+      <button class="btn" value="plan" formnovalidate style="width:100%;margin-top:12px">${tr('Nur einplanen (ohne Eintrag)')}</button>
+    </div>`}
     <div class="actions">
       <button class="btn primary" value="save">${tr('Speichern')}</button>
       <button class="btn" value="cancel" formnovalidate>${tr('Abbrechen')}</button>
       ${l ? `<button class="btn danger" value="delete" formnovalidate>${tr('Löschen')}</button>` : ''}
     </div></form>`;
   const f = dlg.querySelector('#f');
+  // Ad-hoc plan: "from now on every Mon/Wed/Sat until …" right from the entry dialog.
+  const planSub = () => subById(f.subId.value) || (f.name.value.trim() && db.substances.find(x => x.name.toLowerCase() === f.name.value.trim().toLowerCase())) || null;
+  const planFill = () => {
+    if (!f.planOn) return;
+    const s = planSub();
+    f.querySelectorAll('[name=pwd]').forEach(c => { c.checked = s && s.mode === 'weekdays' ? s.weekdays.includes(+c.value) : +c.value === parseDay(f.pStart.value || todayKey()).getDay(); });
+    f.pMode.value = s && s.mode === 'interval' ? (s.interval === 1 ? 'daily' : 'interval') : 'weekdays';
+    if (s && s.mode === 'interval' && s.interval !== 1) f.pIv.value = String(s.interval).replace('.', ',');
+    f.pEnd.value = s && s.end && s.end >= todayKey() ? s.end : '';
+    $('#planNow').textContent = s && s.mode !== 'asneeded' && s.active ? tr('Aktuell im Plan: {r}', { r: scheduleText(s) }) : '';
+    planSync();
+  };
+  const planSync = () => {
+    if (!f.planOn) return;
+    $('#planBox').style.display = f.planOn.checked ? '' : 'none';
+    $('#pWdBox').style.display = f.pMode.value === 'weekdays' ? '' : 'none';
+    $('#pIvBox').style.display = f.pMode.value === 'interval' ? '' : 'none';
+  };
+  if (f.planOn) {
+    f.planOn.addEventListener('change', () => { if (f.planOn.checked) planFill(); planSync(); });
+    f.pMode.addEventListener('change', planSync);
+    f.addEventListener('submit', e => {
+      const v = e.submitter && e.submitter.value;
+      if (!(v === 'plan' || (v === 'save' && f.planOn.checked))) return;
+      const err = planError();
+      if (err) { e.preventDefault(); toast(err); }
+    });
+  }
+  const planError = () => {
+    const s = subById(f.subId.value);
+    if (!s && !f.name.value.trim()) return tr('Name und Zeitpunkt angeben');
+    if (f.pMode.value === 'weekdays' && !f.querySelector('[name=pwd]:checked')) return tr('Mindestens einen Wochentag wählen');
+    if (!planSub() && num(f.amount.value) == null) return tr('Menge angeben, um es einzuplanen');
+    if (f.pEnd.value && f.pEnd.value < (f.pStart.value || todayKey())) return tr('Das Ende liegt vor dem Start');
+    return '';
+  };
+  const applyPlan = () => {
+    let s = planSub();
+    const amount = num(f.amount.value);
+    const sched = {
+      mode: f.pMode.value === 'weekdays' ? 'weekdays' : 'interval',
+      interval: f.pMode.value === 'daily' ? 1 : f.pMode.value === 'interval' ? Math.max(0.5, num(f.pIv.value) || 1) : (s ? s.interval : 1),
+      weekdays: [...f.querySelectorAll('[name=pwd]:checked')].map(c => Number(c.value)),
+      start: f.pStart.value || todayKey(), end: f.pEnd.value, active: true,
+    };
+    if (s) {
+      Object.assign(s, sched);
+      if (amount != null) { s.dose = amount; s.unit = f.unit.value; }
+    } else {
+      const cat = f.category.value;
+      s = { id: uid(), name: f.name.value.trim(), category: cat, form: cat === 'ped' ? 'inj' : cat === 'pep' ? 'sc' : 'oral', dose: amount, unit: f.unit.value,
+        conc: null, timesPerDay: 1, notes: '', dates: [], color: COLORS[db.substances.length % COLORS.length], ...sched };
+      db.substances.push(s);
+    }
+    return s;
+  };
   const sync = first => {
     const s = subById(f.subId.value);
     $('#freeBox').style.display = s ? 'none' : '';
@@ -778,13 +847,15 @@ function editLog(id, presetSub, preset) {
       if (confirm(tr('Eintrag löschen?'))) { db.logs = db.logs.filter(x => x.id !== id); save(); render(); }
       return;
     }
+    if (dlg.returnValue === 'plan') { const ps = applyPlan(); save(); render(); toast(tr('Plan angepasst: {name}', { name: ps.name })); return; }
     if (dlg.returnValue !== 'save') return;
-    const s = subById(f.subId.value), amount = num(f.amount.value);
+    const planned = f.planOn && f.planOn.checked && !planError() ? applyPlan() : null;
+    const s = planned || subById(f.subId.value), amount = num(f.amount.value);
     const name = s ? s.name : f.name.value.trim();
     if (!name || !f.time.value) { toast(tr('Name und Zeitpunkt angeben')); return; }
     const data = { subId: s ? s.id : null, name, category: s ? s.category : f.category.value, unit: f.unit.value, amount, time: f.time.value, site: f.site.value, note: f.note.value.trim() };
     if (l) Object.assign(l, data); else db.logs.push({ id: uid(), ...data });
-    save(); render(); toast(tr('Gespeichert'));
+    save(); render(); toast(planned ? tr('Plan angepasst: {name}', { name: planned.name }) : tr('Gespeichert'));
   };
   dlg.returnValue = ''; dlg.showModal();
 }

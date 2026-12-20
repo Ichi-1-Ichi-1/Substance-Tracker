@@ -192,5 +192,6 @@ I18N_ADD('pl', [
 /*583*/ "przez miesiące", "miesiące", "lata", "tyg.", "dni", "godziny", "godzina", "minuty", "godz.", "min", "krótko", "długo", "do", "inj.", "dane ze zwierząt", "na godzinę",
 /*599*/ "wydalanie", "okazjonalnie", "przy długotrwałym używaniu", "zależne od pH", "zwykle", "palone", "kilka", "jako", "przy", "bardzo", "silne", "dłużej", "składnik",
 /*612*/ "Odczytuje kalorie i makroskładniki, które aplikacje takie jak MyFitnessPal lub FDDB zapisują w Apple Zdrowie. Tylko odczyt – dane zostają na urządzeniu.", "Importuj z Apple Zdrowie", "Źródło: {s}", "Importuj automatycznie (dziś i wczoraj)", "Apple Zdrowie nie jest dostępne na tym urządzeniu", "Brak danych. Czy Twoja aplikacja żywieniowa zapisuje do Apple Zdrowie i czy dostęp do odczytu jest dozwolony (Ustawienia → Zdrowie → Dostęp do danych i urządzenia)?", "Zastąpić wpisane wartości danymi z Apple Zdrowie?", "Zaimportowano z Apple Zdrowie",
-/*620*/ "Przyspiesza rozkład wielu leków – ich działanie może wyraźnie osłabnąć."
+/*620*/ "Przyspiesza rozkład wielu leków – ich działanie może wyraźnie osłabnąć.",
+/*621*/ "Od teraz przyjmuj regularnie", "Do (opcjonalnie)", "Tylko zaplanuj (bez wpisu)", "Obecnie w planie: {r}", "Wybierz co najmniej jeden dzień tygodnia", "Podaj ilość, aby zaplanować", "Koniec jest przed początkiem", "Plan zaktualizowany: {name}"
 ]);

@@ -192,5 +192,6 @@ I18N_ADD('fr', [
 /*583*/ "pendant des mois", "mois", "ans", "semaines", "jours", "heures", "heure", "minutes", "h", "min", "court", "long", "à", "inj.", "données animales", "par heure",
 /*599*/ "élimination", "usage occasionnel", "en usage prolongé", "selon le pH", "en général", "fumé", "quelques", "comme", "à", "très", "puissant", "plus long", "composant",
 /*612*/ "Lit les calories et macros que des apps comme MyFitnessPal ou FDDB enregistrent dans Apple Santé. Lecture seule – les données restent sur l’appareil.", "Importer depuis Apple Santé", "Source : {s}", "Importer automatiquement (aujourd’hui et hier)", "Apple Santé n’est pas disponible sur cet appareil", "Aucune donnée. Ton app de nutrition écrit-elle dans Apple Santé et l’accès en lecture est-il autorisé (Réglages → Santé → Accès aux données et appareils) ?", "Remplacer les valeurs saisies par les données d’Apple Santé ?", "Importé depuis Apple Santé",
-/*620*/ "Accélère la dégradation de nombreux médicaments – leur effet peut nettement diminuer."
+/*620*/ "Accélère la dégradation de nombreux médicaments – leur effet peut nettement diminuer.",
+/*621*/ "Prendre régulièrement à partir de maintenant", "Jusqu’au (facultatif)", "Planifier seulement (sans entrée)", "Actuellement dans le plan : {r}", "Choisis au moins un jour de la semaine", "Indique une quantité pour le planifier", "La fin est avant le début", "Plan mis à jour : {name}"
 ]);

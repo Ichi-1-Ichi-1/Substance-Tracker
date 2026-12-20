@@ -622,5 +622,13 @@ window.I18N_KEYS = [
   /*618*/ "Bereits eingetragene Werte mit Apple-Health-Daten ersetzen?",
   /*619*/ "Aus Apple Health übernommen",
   /*620*/ "Beschleunigt den Abbau vieler Medikamente – deren Wirkung kann deutlich nachlassen.",
+  /*621*/ "Ab jetzt regelmäßig nehmen",
+  /*622*/ "Bis (optional)",
+  /*623*/ "Nur einplanen (ohne Eintrag)",
+  /*624*/ "Aktuell im Plan: {r}",
+  /*625*/ "Mindestens einen Wochentag wählen",
+  /*626*/ "Menge angeben, um es einzuplanen",
+  /*627*/ "Das Ende liegt vor dem Start",
+  /*628*/ "Plan angepasst: {name}",
 ];
 window.I18N_RANGE_TOKENS = ["vom Körper reguliert", "je nach Wirkstoff", "je nach Vitamin", "je nach Inhaltsstoff", "nicht anwendbar", "langsame Verstoffwechsler", "aktiver Metabolit", "mit Metabolit", "längster Ester", "Leberspeicher", "Carnosin-Speicher", "Speicher", "Körper", "Blut", "Gewebe", "Verdauung", "Enzymhemmung", "Wirkung", "Metabolit", "unklar", "unsicher", "sehr variabel", "variabel", "dosisabhängig", "bei hohen Dosen", "über Monate", "Monate", "Jahre", "Wochen", "Tage", "Stunden", "Stunde", "Minuten", "Std.", "Min.", "kurz", "lang", "bis", "oral", "Inj.", "Tierdaten", "pro Stunde", "Abbau", "gelegentlich", "bei Dauerkonsum", "pH-abhängig", "meist", "geraucht", "wenige", "als", "bei", "sehr", "potent", "länger", "Inhaltsstoff"];
