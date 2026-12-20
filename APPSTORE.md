@@ -22,7 +22,7 @@ Platzhalter in `[ECKIGEN KLAMMERN]` vor der Einreichung ersetzen.
 - vermeiden: Partybilder, Verharmlosung, Dosis-Tipps, Heilsversprechen („steigert Testosteron“, „heilt …“)
 
 **Kernversprechen (Reihenfolge = Priorität)**
-1. 🧬 Alles tracken: 370+ Substanzen von Kreatin über Vitamin D bis Peptide; Plan mit einem Tipp abhaken
+1. 🧬 Alles tracken: 800+ Substanzen von Kreatin über Vitamin D bis Peptide; Plan mit einem Tipp abhaken
 2. 📈 Wirkung sehen: Stimmung, Journal, Ernährung, Trends – welche Substanz war an guten und schlechten Tagen aktiv?
 3. ⏱️ Wissen, was im Körper ist: Halbwertszeiten, „im System“, Spiegelkurven
 4. 🛡️ Sicher kombinieren: Hinweise auf riskante Wechselwirkungen (auch Supplement + Medikament)
@@ -70,7 +70,7 @@ Substance Tracker ist dein privates Labor-Tagebuch für alles, was du deinem Kö
 Für Biohacker, Athleten und alle, die sich genau tracken: Supplements, Vitamine, Mineralstoffe, Nootropics, Peptide, Hormone, Medikamente, Koffein, Alkohol oder jede andere Substanz.
 
 DEIN STACK, DEIN PLAN
-• Über 370 Substanzen im Lexikon – von Kreatin, Vitamin D3 und Magnesium über Ashwagandha und L-Tryptophan bis zu Peptiden und Medikamenten
+• Über 800 Substanzen im Lexikon – von Kreatin, Vitamin D3 und Magnesium über Ashwagandha und L-Tryptophan bis zu Peptiden und Medikamenten
 • Jede andere Substanz frei eintragbar, mit Menge und Einheit
 • Einnahmeplan: täglich, alle X Tage (auch 3,5), Wochentage oder feste Termine
 • Ein Tipp zum Abhaken, tägliche Erinnerung ohne Substanznamen auf dem Sperrbildschirm
@@ -111,7 +111,7 @@ Substance Tracker is your private lab journal for everything you put into your b
 For biohackers, athletes and anyone who tracks themselves closely: supplements, vitamins, minerals, nootropics, peptides, hormones, medications, caffeine, alcohol or any other substance.
 
 YOUR STACK, YOUR SCHEDULE
-• 370+ substances in the reference — from creatine, vitamin D3 and magnesium to ashwagandha, L-tryptophan, peptides and medications
+• 800+ substances in the reference — from creatine, vitamin D3 and magnesium to ashwagandha, L-tryptophan, peptides and medications
 • Log any other substance freely, with amount and unit
 • Schedules: daily, every X days (incl. 3.5), weekdays or fixed dates
 • One tap to check off; daily reminder without substance names on the lock screen
@@ -155,7 +155,7 @@ Nur mit **Demo-Daten** aufnehmen (z. B. Kreatin, Vitamin D3 + K2, Magnesium, Ome
 | 1 | Tag mit Plan und Stimmung | Dein Stack. Ein Tipp. | Your stack. One tap. |
 | 2 | Trends: Stimmung & Substanzen | Sieh, was wirklich wirkt | See what actually works |
 | 3 | Im System + Spiegelkurve | Wissen, was im Körper ist | Know what's in your system |
-| 4 | Lexikon (Supplements) | 370+ Substanzen mit Halbwertszeiten | 370+ substances with half-lives |
+| 4 | Lexikon (Supplements) | 800+ Substanzen mit Halbwertszeiten | 800+ substances with half-lives |
 | 5 | Wechselwirkungs-Hinweis (z. B. Tryptophan + SSRI) | Kombiniere smarter | Combine smarter |
 | 6 | Mehr / Datenschutz | Privat. Kein Konto. Keine Cloud. | Private. No account. No cloud. |
 
@@ -223,7 +223,7 @@ Stand meines Wissens, vor der Einreichung im App Store gegenprüfen.
 
 | App | Stärke | Was Substance Tracker übernimmt / besser macht |
 |---|---|---|
-| **FDDB, Yazio, MyFitnessPal** | Riesige Datenbank, schnelles Eintragen | Lexikon mit 370+ Substanzen, Namensvorschläge, Ein-Tipp-Abhaken |
+| **FDDB, Yazio, MyFitnessPal** | Riesige Datenbank, schnelles Eintragen | Lexikon mit 800+ Substanzen, Namensvorschläge, Ein-Tipp-Abhaken |
 | **Cronometer** | Mikronährstoffe und Supplements, sehr detailliert | Fokus auf Einnahmen, Halbwertszeiten und Wechselwirkungen statt Lebensmitteln |
 | **Bearable, Daylio** | Stimmung erfassen, Korrelationen | Stimmung vs. „was war im System“, inkl. Nachwirkung |
 | **Medisafe, MyTherapy** | Einnahmeplan, Erinnerungen, seriöse Optik | Plan mit Erinnerung, aber für alles, nicht nur Rezeptmedikamente |

@@ -191,5 +191,6 @@ I18N_ADD('tr', [
 /*573*/ "sindirim", "enzim inhibisyonu", "etki", "metabolit", "belirsiz", "kesin değil", "çok değişken", "değişken", "doza bağlı", "yüksek dozlarda",
 /*583*/ "aylarca", "ay", "yıl", "hafta", "gün", "saat", "saat", "dakika", "sa", "dk", "kısa", "uzun", "–", "enj.", "hayvan verisi", "saatte",
 /*599*/ "atılım", "ara sıra kullanım", "uzun süreli kullanımda", "pH'ye bağlı", "çoğunlukla", "içildiğinde", "birkaç", "olarak", "–", "çok", "güçlü", "daha uzun", "içerik",
-/*612*/ "MyFitnessPal veya FDDB gibi uygulamaların Apple Sağlık’a kaydettiği kalori ve makroları okur. Yalnızca okuma – veriler cihazında kalır.", "Apple Sağlık’tan al", "Kaynak: {s}", "Otomatik al (bugün ve dün)", "Apple Sağlık bu cihazda kullanılamıyor", "Veri bulunamadı. Beslenme uygulaman Apple Sağlık’a yazıyor mu ve okuma izni var mı (Ayarlar → Sağlık → Veri Erişimi ve Aygıtlar)?", "Girdiğin değerler Apple Sağlık verileriyle değiştirilsin mi?", "Apple Sağlık’tan alındı"
+/*612*/ "MyFitnessPal veya FDDB gibi uygulamaların Apple Sağlık’a kaydettiği kalori ve makroları okur. Yalnızca okuma – veriler cihazında kalır.", "Apple Sağlık’tan al", "Kaynak: {s}", "Otomatik al (bugün ve dün)", "Apple Sağlık bu cihazda kullanılamıyor", "Veri bulunamadı. Beslenme uygulaman Apple Sağlık’a yazıyor mu ve okuma izni var mı (Ayarlar → Sağlık → Veri Erişimi ve Aygıtlar)?", "Girdiğin değerler Apple Sağlık verileriyle değiştirilsin mi?", "Apple Sağlık’tan alındı",
+/*620*/ "Birçok ilacın yıkımını hızlandırır – etkileri belirgin şekilde azalabilir."
 ]);
