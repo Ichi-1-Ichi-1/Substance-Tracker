@@ -613,8 +613,8 @@ async function renderDay() {
   }
 
 
-  if (hc.size) html += `<div style="margin:6px 4px 0"><div class="muted" style="font-size:12px;margin-bottom:8px">${tr('Ausgeblendete Bereiche')}</div><div class="chips">` +
-    ['journal', 'mood', 'files'].filter(c => hc.has(c)).map(c => `<button class="chip" onclick="showCard('${c}')">＋ ${tr(CARD_NAMES[c])}</button>`).join('') + `</div></div>`;
+  if (hc.size) html += `<details class="hidsec" ${prefGet('st-hidden-open', false) ? 'open' : ''} ontoggle="prefSet('st-hidden-open', this.open)"><summary>${tr('Ausgeblendete Bereiche')} (${hc.size})</summary><div class="chips">` +
+    ['journal', 'mood', 'files'].filter(c => hc.has(c)).map(c => `<button class="chip" onclick="showCard('${c}')">＋ ${tr(CARD_NAMES[c])}</button>`).join('') + `</div></details>`;
 
   $('#view').innerHTML = html;
   renderFiles(k);
