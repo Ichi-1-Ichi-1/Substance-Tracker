@@ -590,15 +590,17 @@ async function renderDay() {
     <button class="chip on" onclick="editLog()">＋ ${tr('Anderes eintragen')}</button></div>
     ${hidden.size ? `<button class="btn small ghost" style="margin-top:10px" onclick="showChips()">${tr('{n} ausgeblendete Vorschläge wieder anzeigen', { n: hidden.size })}</button>` : ''}</div>`;
 
-  // ---- Journal ----
-  html += `<div class="card">${cardHead('pen', tr('Journal'))}<textarea id="note" data-day="${k}" placeholder="${tr('Wie war dein Tag? Training, Schlaf, Gedanken, Nebenwirkungen …')}" oninput="noteChanged(this.value)">${esc(day.note || '')}</textarea></div>`;
+  // ---- Journal / Mood / Documents (each can be hidden and brought back) ----
+  const hc = new Set(db.settings.hiddenCards || []);
+  const hx = c => `<button class="cx2" aria-label="${tr('Bereich ausblenden')}" onclick="hideCard('${c}')">✕</button>`;
+  if (!hc.has('journal')) html += `<div class="card">${cardHead('pen', tr('Journal'), hx('journal'))}<textarea id="note" data-day="${k}" placeholder="${tr('Wie war dein Tag? Training, Schlaf, Gedanken, Nebenwirkungen …')}" oninput="noteChanged(this.value)">${esc(day.note || '')}</textarea></div>`;
 
   // ---- Mood picker ----
-  html += `<div class="card">${cardHead('mood', tr('Wie fühlst du dich?'))}<div class="moods">` + MOODS.map(([e, t], i) =>
+  if (!hc.has('mood')) html += `<div class="card">${cardHead('mood', tr('Wie fühlst du dich?'), hx('mood'))}<div class="moods">` + MOODS.map(([e, t], i) =>
     `<button class="mood ${day.mood === i ? 'sel' : ''}" onclick="setMood(${i})" aria-label="${i} – ${t}"><span>${moodIcon(i)}</span>${i}</button>`).join('') + `</div></div>`;
 
   // ---- Documents ----
-  html += `<div class="card">${cardHead('file', tr('Dokumente'), tr('PDF oder Foto, z. B. Blutbild'))}<div id="files"></div>
+  if (!hc.has('files')) html += `<div class="card">${cardHead('file', tr('Dokumente'), tr('PDF oder Foto, z. B. Blutbild') + hx('files'))}<div id="files"></div>
     <div class="actions"><button class="btn" onclick="$('#fileIn').click()">＋ ${tr('Dokument hinzufügen')}</button></div>
     <input type="file" id="fileIn" accept="application/pdf,image/*" multiple style="display:none" onchange="addFiles(this.files)"></div>`;
 
@@ -611,9 +613,15 @@ async function renderDay() {
   }
 
 
+  if (hc.size) html += `<div style="margin:6px 4px 0"><div class="muted" style="font-size:12px;margin-bottom:8px">${tr('Ausgeblendete Bereiche')}</div><div class="chips">` +
+    ['journal', 'mood', 'files'].filter(c => hc.has(c)).map(c => `<button class="chip" onclick="showCard('${c}')">＋ ${tr(CARD_NAMES[c])}</button>`).join('') + `</div></div>`;
+
   $('#view').innerHTML = html;
   renderFiles(k);
 }
+const CARD_NAMES = { journal: 'Journal', mood: 'Stimmung', files: 'Dokumente' };
+function hideCard(c) { flushNote(); db.settings.hiddenCards = [...new Set([...(db.settings.hiddenCards || []), c])]; save(); renderDay(); }
+function showCard(c) { db.settings.hiddenCards = (db.settings.hiddenCards || []).filter(x => x !== c); save(); renderDay(); }
 
 async function renderFiles(k) {
   const files = await filesForDay(k);

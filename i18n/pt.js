@@ -194,5 +194,6 @@ I18N_ADD('pt', [
 /*612*/ "Lê calorias e macros que apps como MyFitnessPal ou FDDB salvam no Apple Saúde. Somente leitura – os dados ficam no seu dispositivo.", "Importar do Apple Saúde", "Fonte: {s}", "Importar automaticamente (hoje e ontem)", "O Apple Saúde não está disponível neste dispositivo", "Nenhum dado encontrado. Seu app de nutrição grava no Apple Saúde e o acesso de leitura está permitido (Ajustes → Saúde → Acesso a Dados e Dispositivos)?", "Substituir os valores inseridos pelos dados do Apple Saúde?", "Importado do Apple Saúde",
 /*620*/ "Acelera a degradação de muitos medicamentos – o efeito deles pode diminuir bastante.",
 /*621*/ "Tomar regularmente a partir de agora", "Até (opcional)", "Só planejar (sem registro)", "Atualmente no plano: {r}", "Escolha pelo menos um dia da semana", "Informe uma quantidade para planejar", "O fim é antes do início", "Plano atualizado: {name}",
-/*629*/ "Ocultar sugestão", "Mostrar de novo {n} sugestões ocultas"
+/*629*/ "Ocultar sugestão", "Mostrar de novo {n} sugestões ocultas",
+/*631*/ "Ocultar seção", "Seções ocultas"
 ]);

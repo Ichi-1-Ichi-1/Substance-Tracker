@@ -194,5 +194,6 @@ I18N_ADD('nl', [
 /*612*/ "Leest calorieën en macro’s die apps als MyFitnessPal of FDDB in Apple Gezondheid opslaan. Alleen lezen – de gegevens blijven op je apparaat.", "Uit Apple Gezondheid overnemen", "Bron: {s}", "Automatisch overnemen (vandaag & gisteren)", "Apple Gezondheid is niet beschikbaar op dit apparaat", "Geen gegevens gevonden. Schrijft je voedingsapp naar Apple Gezondheid en is leestoegang toegestaan (Instellingen → Gezondheid → Gegevenstoegang en apparaten)?", "Ingevoerde waarden vervangen door gegevens uit Apple Gezondheid?", "Overgenomen uit Apple Gezondheid",
 /*620*/ "Versnelt de afbraak van veel geneesmiddelen – hun werking kan duidelijk afnemen.",
 /*621*/ "Vanaf nu regelmatig nemen", "Tot (optioneel)", "Alleen inplannen (geen invoer)", "Nu in het plan: {r}", "Kies minstens één weekdag", "Vul een hoeveelheid in om het in te plannen", "Het einde ligt vóór de start", "Plan aangepast: {name}",
-/*629*/ "Suggestie verbergen", "{n} verborgen suggesties weer tonen"
+/*629*/ "Suggestie verbergen", "{n} verborgen suggesties weer tonen",
+/*631*/ "Onderdeel verbergen", "Verborgen onderdelen"
 ]);
