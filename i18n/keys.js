@@ -630,5 +630,7 @@ window.I18N_KEYS = [
   /*626*/ "Menge angeben, um es einzuplanen",
   /*627*/ "Das Ende liegt vor dem Start",
   /*628*/ "Plan angepasst: {name}",
+  /*629*/ "Vorschlag ausblenden",
+  /*630*/ "{n} ausgeblendete Vorschläge wieder anzeigen",
 ];
 window.I18N_RANGE_TOKENS = ["vom Körper reguliert", "je nach Wirkstoff", "je nach Vitamin", "je nach Inhaltsstoff", "nicht anwendbar", "langsame Verstoffwechsler", "aktiver Metabolit", "mit Metabolit", "längster Ester", "Leberspeicher", "Carnosin-Speicher", "Speicher", "Körper", "Blut", "Gewebe", "Verdauung", "Enzymhemmung", "Wirkung", "Metabolit", "unklar", "unsicher", "sehr variabel", "variabel", "dosisabhängig", "bei hohen Dosen", "über Monate", "Monate", "Jahre", "Wochen", "Tage", "Stunden", "Stunde", "Minuten", "Std.", "Min.", "kurz", "lang", "bis", "oral", "Inj.", "Tierdaten", "pro Stunde", "Abbau", "gelegentlich", "bei Dauerkonsum", "pH-abhängig", "meist", "geraucht", "wenige", "als", "bei", "sehr", "potent", "länger", "Inhaltsstoff"];

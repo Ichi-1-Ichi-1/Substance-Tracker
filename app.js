@@ -579,12 +579,16 @@ async function renderDay() {
   }
 
   // ---- Logged ----
-  const quick = db.substances.filter((s, i, all) => s.active && !due.some(d => d.name === s.name) && all.findIndex(x => x.active && x.name === s.name) === i);
-  recentFree = pastFree().filter(r => !db.substances.some(s => s.name.toLowerCase() === r.l.name.toLowerCase())).slice(0, 6).map(r => presetOf(r.l));
+  const hidden = new Set(db.settings.hiddenChips || []), shown = n => !hidden.has(n.toLowerCase());
+  const quick = db.substances.filter((s, i, all) => s.active && !due.some(d => d.name === s.name) && all.findIndex(x => x.active && x.name === s.name) === i && shown(s.name));
+  recentFree = pastFree().filter(r => !db.substances.some(s => s.name.toLowerCase() === r.l.name.toLowerCase()) && shown(r.l.name)).slice(0, 6).map(r => presetOf(r.l));
+  chipNames = [...quick.map(s => s.name), ...recentFree.map(p => p.name)];
+  const x = i => `<span class="cx" role="button" aria-label="${tr('Vorschlag ausblenden')}" onclick="event.stopPropagation();hideChip(${i})">✕</span>`;
   html += `<div class="card">${cardHead('plus', tr('Eingetragen'), logs.length || '')}${logs.map(logRow).join('')}
-    <div class="chips">${quick.map(s => `<button class="chip" onclick="editLog(null,'${s.id}')">${esc(s.name)}</button>`).join('')}
-    ${recentFree.map((p, i) => `<button class="chip" onclick="editLog(null,null,recentFree[${i}])">${esc(p.name)}${p.amount != null ? ` <span class="mono">${fmtNum(p.amount)} ${esc(tr(p.unit))}</span>` : ''}</button>`).join('')}
-    <button class="chip on" onclick="editLog()">＋ ${tr('Anderes eintragen')}</button></div></div>`;
+    <div class="chips">${quick.map((s, i) => `<button class="chip" onclick="editLog(null,'${s.id}')">${esc(s.name)}${x(i)}</button>`).join('')}
+    ${recentFree.map((p, i) => `<button class="chip" onclick="editLog(null,null,recentFree[${i}])">${esc(p.name)}${p.amount != null ? ` <span class="mono">${fmtNum(p.amount)} ${esc(tr(p.unit))}</span>` : ''}${x(quick.length + i)}</button>`).join('')}
+    <button class="chip on" onclick="editLog()">＋ ${tr('Anderes eintragen')}</button></div>
+    ${hidden.size ? `<button class="btn small ghost" style="margin-top:10px" onclick="showChips()">${tr('{n} ausgeblendete Vorschläge wieder anzeigen', { n: hidden.size })}</button>` : ''}</div>`;
 
   // ---- Journal ----
   html += `<div class="card">${cardHead('pen', tr('Journal'))}<textarea id="note" data-day="${k}" placeholder="${tr('Wie war dein Tag? Training, Schlaf, Gedanken, Nebenwirkungen …')}" oninput="noteChanged(this.value)">${esc(day.note || '')}</textarea></div>`;
@@ -687,7 +691,13 @@ function pastFree() {
     .sort((a, b) => b.score - a.score);
 }
 const presetOf = l => ({ name: l.name, category: l.category, amount: l.amount, unit: l.unit });
-let recentFree = [];
+let recentFree = [], chipNames = [];
+function hideChip(i) {
+  const n = chipNames[i]; if (!n) return;
+  db.settings.hiddenChips = [...new Set([...(db.settings.hiddenChips || []), n.toLowerCase()])];
+  save(); renderDay();
+}
+function showChips() { db.settings.hiddenChips = []; save(); renderDay(); }
 
 function editLog(id, presetSub, preset) {
   const l = id ? db.logs.find(x => x.id === id) : null;
