@@ -196,5 +196,6 @@ I18N_ADD('nl', [
 /*621*/ "Vanaf nu regelmatig nemen", "Tot (optioneel)", "Alleen inplannen (geen invoer)", "Nu in het plan: {r}", "Kies minstens één weekdag", "Vul een hoeveelheid in om het in te plannen", "Het einde ligt vóór de start", "Plan aangepast: {name}",
 /*629*/ "Suggestie verbergen", "{n} verborgen suggesties weer tonen",
 /*631*/ "Onderdeel verbergen", "Verborgen onderdelen",
-/*633*/ "Plannen", "Eenmalig", "Meer opties", "Hoe vaak?", "Al gepland", "Van deze dag verwijderen", "bijv. testosteron-enantaat, creatine …", "Eigen", "“{name}” staat al in het plan ({r}). Vervangen door het nieuwe ritme? (Annuleren = extra toevoegen)", "Gepland: {name}", "Verwijderd", "Voor deze dag plannen", "Tik op een dag in de toekomst om iets te plannen."
+/*633*/ "Plannen", "Eenmalig", "Meer opties", "Hoe vaak?", "Al gepland", "Van deze dag verwijderen", "bijv. testosteron-enantaat, creatine …", "Eigen", "“{name}” staat al in het plan ({r}). Vervangen door het nieuwe ritme? (Annuleren = extra toevoegen)", "Gepland: {name}", "Verwijderd", "Voor deze dag plannen", "Tik op een dag in de toekomst om iets te plannen.",
+/*646*/ "Maak je plan", "Wat neem je regelmatig of binnenkort? Eén keer toevoegen – het verschijnt op de juiste dag om af te vinken.", "Plan maken", "Plan bewerken", "Vandaag niets gepland", "Iets plannen", "Tip: tik in de kalender op een dag in de toekomst om iets te plannen. ✎ bewerkt een item."
 ]);

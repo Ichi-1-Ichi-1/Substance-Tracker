@@ -142,6 +142,9 @@
   .hidsec summary::before { content: '›'; display: inline-block; font-size: 15px; transition: transform .15s; }
   .hidsec[open] summary::before { transform: rotate(90deg); }
   .hidsec .chips { margin-top: 6px; }
+  .plan-row { display: flex; gap: 8px; justify-content: space-between; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+  .card > .ch + .plan-row { border-top: 0; padding-top: 0; margin-top: 0; }
+  .plan-hero .ph-t { font-family: var(--display); font-size: 22px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; margin-bottom: 6px; }
   .chip .cx { margin: -8px -10px -8px -2px; padding: 8px 10px 8px 6px; font-size: 11px; color: var(--muted); line-height: 1; }
   .sugg { display: flex; flex-direction: column; margin-top: 6px; border-radius: var(--r-sm); overflow: hidden; border: 1px solid var(--border); background: var(--card2); }
   .sugg:empty { display: none; }

@@ -196,5 +196,6 @@ I18N_ADD('pt', [
 /*621*/ "Tomar regularmente a partir de agora", "Até (opcional)", "Só planejar (sem registro)", "Atualmente no plano: {r}", "Escolha pelo menos um dia da semana", "Informe uma quantidade para planejar", "O fim é antes do início", "Plano atualizado: {name}",
 /*629*/ "Ocultar sugestão", "Mostrar de novo {n} sugestões ocultas",
 /*631*/ "Ocultar seção", "Seções ocultas",
-/*633*/ "Planejar", "Uma vez", "Mais opções", "Com que frequência?", "Já planejado", "Remover deste dia", "ex. enantato de testosterona, creatina …", "Seus", "“{name}” já está no plano ({r}). Substituir pelo novo ritmo? (Cancelar = adicionar além)", "Planejado: {name}", "Removido", "Planejar para este dia", "Toque em um dia futuro para planejar algo."
+/*633*/ "Planejar", "Uma vez", "Mais opções", "Com que frequência?", "Já planejado", "Remover deste dia", "ex. enantato de testosterona, creatina …", "Seus", "“{name}” já está no plano ({r}). Substituir pelo novo ritmo? (Cancelar = adicionar além)", "Planejado: {name}", "Removido", "Planejar para este dia", "Toque em um dia futuro para planejar algo.",
+/*646*/ "Crie seu plano", "O que você toma regularmente ou em breve? Adicione uma vez – aparecerá no dia certo para marcar.", "Criar plano", "Editar plano", "Nada planejado hoje", "Planejar algo", "Dica: toque em um dia futuro no calendário para planejar algo. ✎ edita um item."
 ]);

@@ -196,5 +196,6 @@ I18N_ADD('pl', [
 /*621*/ "Od teraz przyjmuj regularnie", "Do (opcjonalnie)", "Tylko zaplanuj (bez wpisu)", "Obecnie w planie: {r}", "Wybierz co najmniej jeden dzień tygodnia", "Podaj ilość, aby zaplanować", "Koniec jest przed początkiem", "Plan zaktualizowany: {name}",
 /*629*/ "Ukryj podpowiedź", "Pokaż ponownie ukryte podpowiedzi ({n})",
 /*631*/ "Ukryj sekcję", "Ukryte sekcje",
-/*633*/ "Zaplanuj", "Jednorazowo", "Więcej opcji", "Jak często?", "Już zaplanowane", "Usuń z tego dnia", "np. enantan testosteronu, kreatyna …", "Twoje", "„{name}” jest już w planie ({r}). Zastąpić nowym rytmem? (Anuluj = dodaj dodatkowo)", "Zaplanowano: {name}", "Usunięto", "Zaplanuj na ten dzień", "Dotknij przyszłego dnia, aby coś zaplanować."
+/*633*/ "Zaplanuj", "Jednorazowo", "Więcej opcji", "Jak często?", "Już zaplanowane", "Usuń z tego dnia", "np. enantan testosteronu, kreatyna …", "Twoje", "„{name}” jest już w planie ({r}). Zastąpić nowym rytmem? (Anuluj = dodaj dodatkowo)", "Zaplanowano: {name}", "Usunięto", "Zaplanuj na ten dzień", "Dotknij przyszłego dnia, aby coś zaplanować.",
+/*646*/ "Utwórz swój plan", "Co przyjmujesz regularnie lub wkrótce? Dodaj raz – pojawi się we właściwy dzień do odhaczenia.", "Utwórz plan", "Edytuj plan", "Na dziś nic nie zaplanowano", "Zaplanuj coś", "Wskazówka: dotknij przyszłego dnia w kalendarzu, aby coś zaplanować. ✎ edytuje pozycję."
 ]);

@@ -196,5 +196,6 @@ I18N_ADD('fr', [
 /*621*/ "Prendre régulièrement à partir de maintenant", "Jusqu’au (facultatif)", "Planifier seulement (sans entrée)", "Actuellement dans le plan : {r}", "Choisis au moins un jour de la semaine", "Indique une quantité pour le planifier", "La fin est avant le début", "Plan mis à jour : {name}",
 /*629*/ "Masquer la suggestion", "Réafficher {n} suggestions masquées",
 /*631*/ "Masquer la section", "Sections masquées",
-/*633*/ "Planifier", "Une fois", "Plus d’options", "À quelle fréquence ?", "Déjà prévu", "Retirer de ce jour", "p. ex. énanthate de testostérone, créatine …", "Les tiens", "« {name} » est déjà dans le plan ({r}). Remplacer par le nouveau rythme ? (Annuler = ajouter en plus)", "Prévu : {name}", "Retiré", "Planifier pour ce jour", "Touche un jour à venir pour y planifier quelque chose."
+/*633*/ "Planifier", "Une fois", "Plus d’options", "À quelle fréquence ?", "Déjà prévu", "Retirer de ce jour", "p. ex. énanthate de testostérone, créatine …", "Les tiens", "« {name} » est déjà dans le plan ({r}). Remplacer par le nouveau rythme ? (Annuler = ajouter en plus)", "Prévu : {name}", "Retiré", "Planifier pour ce jour", "Touche un jour à venir pour y planifier quelque chose.",
+/*646*/ "Crée ton plan", "Que prends-tu régulièrement ou bientôt ? Ajoute-le une fois – il apparaîtra le bon jour à cocher.", "Créer le plan", "Modifier le plan", "Rien de prévu aujourd’hui", "Planifier quelque chose", "Astuce : touche un jour à venir dans le calendrier pour y planifier. ✎ modifie un élément."
 ]);

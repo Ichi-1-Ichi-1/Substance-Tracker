@@ -647,5 +647,12 @@ window.I18N_KEYS = [
   /*643*/ "Entfernt",
   /*644*/ "Für diesen Tag planen",
   /*645*/ "Tippe auf einen Tag in der Zukunft, um dort etwas zu planen.",
+  /*646*/ "Erstelle deinen Plan",
+  /*647*/ "Was nimmst du regelmäßig oder demnächst? Einmal anlegen – dann erscheint es am richtigen Tag zum Abhaken.",
+  /*648*/ "Plan erstellen",
+  /*649*/ "Plan bearbeiten",
+  /*650*/ "Heute nichts geplant",
+  /*651*/ "Etwas planen",
+  /*652*/ "Tipp: Im Kalender auf einen Tag in der Zukunft tippen, um dort etwas zu planen. ✎ ändert einen Eintrag.",
 ];
 window.I18N_RANGE_TOKENS = ["vom Körper reguliert", "je nach Wirkstoff", "je nach Vitamin", "je nach Inhaltsstoff", "nicht anwendbar", "langsame Verstoffwechsler", "aktiver Metabolit", "mit Metabolit", "längster Ester", "Leberspeicher", "Carnosin-Speicher", "Speicher", "Körper", "Blut", "Gewebe", "Verdauung", "Enzymhemmung", "Wirkung", "Metabolit", "unklar", "unsicher", "sehr variabel", "variabel", "dosisabhängig", "bei hohen Dosen", "über Monate", "Monate", "Jahre", "Wochen", "Tage", "Stunden", "Stunde", "Minuten", "Std.", "Min.", "kurz", "lang", "bis", "oral", "Inj.", "Tierdaten", "pro Stunde", "Abbau", "gelegentlich", "bei Dauerkonsum", "pH-abhängig", "meist", "geraucht", "wenige", "als", "bei", "sehr", "potent", "länger", "Inhaltsstoff"];

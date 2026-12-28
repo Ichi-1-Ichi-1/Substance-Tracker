@@ -510,6 +510,9 @@ function render() {
   ({ food: renderFood, day: renderDay, history: renderHistory, trends: renderTrends, plan: renderPlan, more: renderMore, lexikon: renderLexikon })[tab]();
 }
 
+// "+ Plan" and "Edit plan" — always reachable from the plan card on the day view.
+const planRow = k => `<div class="plan-row"><button class="btn small" onclick="planDialog(${k > todayKey() ? `'${k}'` : ''})">＋ ${tr(k > todayKey() ? 'Für diesen Tag planen' : 'Planen')}</button>
+  <button class="btn small ghost" onclick="tab='plan';render();window.scrollTo(0,0)">${tr('Plan bearbeiten')} ›</button></div>`;
 let noteTimer;
 
 // ---------- Day view ----------
@@ -564,11 +567,14 @@ async function renderDay() {
           : done >= need ? `<span class="ck on" role="img" aria-label="${tr('erledigt')}">${ICON.tick}</span>`
           : `<button class="btn small ghost" aria-label="${tr('Nicht genommen')}" onclick="skipDialog('${s.id}','${k}')">✕</button><button class="ck" aria-label="${tr('Erledigt')}" onclick="quickLog('${s.id}')">${need > 1 ? `${done}/${need}` : ''}</button>`}</div>`;
     }
-    html += `</div>`;
+    html += planRow(k) + `</div>`;
   } else if (!db.substances.length) {
-    html += `<div class="card empty">${tr('Noch kein Plan angelegt.')}<br><br><button class="btn primary" onclick="planDialog(${isToday ? '' : `'${k}'`})">＋ ${tr('Planen')}</button></div>`;
+    html += `<div class="card plan-hero"><div class="ph-t">${tr('Erstelle deinen Plan')}</div>
+      <div class="muted">${tr('Was nimmst du regelmäßig oder demnächst? Einmal anlegen – dann erscheint es am richtigen Tag zum Abhaken.')}</div>
+      <button class="btn primary" style="width:100%;margin-top:14px" onclick="planDialog(${isToday ? '' : `'${k}'`})">＋ ${tr('Plan erstellen')}</button></div>`;
+  } else {
+    html += `<div class="card">${cardHead('check', tr('Plan'), tr('Heute nichts geplant'))}${planRow(k)}</div>`;
   }
-  if (k > todayKey() && db.substances.length) html += `<button class="btn" style="width:100%;margin-bottom:12px" onclick="planDialog('${k}')">＋ ${tr('Für diesen Tag planen')}</button>`;
 
   // ---- Planned but not ticked off in the last 7 days ----
   if (isToday) {
@@ -1236,7 +1242,8 @@ window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTi
 // ---------- Plan ----------
 function renderPlan() {
   header(tr('Plan'), tr('{n} aktiv', { n: db.substances.filter(s => s.active).length }), `<button class="btn small" onclick="openLexikon()">${tr('Lexikon')}</button><button class="btn primary small" onclick="planDialog()">＋ ${tr('Neu')}</button>`);
-  let html = '';
+  let html = `<button class="btn primary" style="width:100%;margin-bottom:6px" onclick="planDialog()">＋ ${tr(db.substances.length ? 'Etwas planen' : 'Plan erstellen')}</button>
+    <div class="muted" style="font-size:12px;margin:0 4px 12px">${tr('Tipp: Im Kalender auf einen Tag in der Zukunft tippen, um dort etwas zu planen. ✎ ändert einen Eintrag.')}</div>`;
   for (const [c, t] of Object.entries(CATS)) {
     const list = db.substances.filter(s => s.category === c).sort((a, b) => (b.active - a.active) || a.name.localeCompare(b.name));
     if (!list.length) continue;
@@ -1656,7 +1663,7 @@ function showOnboarding() {
       ${tr('Ich bin mindestens 18 Jahre alt und habe verstanden, dass die App keine medizinische Beratung ersetzt.')}</label>
     <div class="actions"><button class="btn primary" id="onbOk" disabled>${tr("Los geht's")}</button></div></div>`;
   dlg.querySelector('#onbAge').onchange = e => { dlg.querySelector('#onbOk').disabled = !e.target.checked; };
-  dlg.querySelector('#onbOk').onclick = () => { try { localStorage.setItem(ONB_KEY, new Date().toISOString()); } catch (e) {} dlg.close(); };
+  dlg.querySelector('#onbOk').onclick = () => { try { localStorage.setItem(ONB_KEY, new Date().toISOString()); } catch (e) {} dlg.close(); if (!db.substances.length) setTimeout(planDialog, 150); };
   dlg.addEventListener('cancel', e => { if (!dlg.querySelector('#onbAge')?.checked) e.preventDefault(); }, { once: true });
   dlg.showModal();
 }

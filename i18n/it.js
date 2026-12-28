@@ -196,5 +196,6 @@ I18N_ADD('it', [
 /*621*/ "Assumere regolarmente da ora", "Fino al (facoltativo)", "Solo pianificare (senza voce)", "Attualmente nel piano: {r}", "Scegli almeno un giorno della settimana", "Inserisci una quantità per pianificarlo", "La fine è prima dell’inizio", "Piano aggiornato: {name}",
 /*629*/ "Nascondi suggerimento", "Mostra di nuovo {n} suggerimenti nascosti",
 /*631*/ "Nascondi sezione", "Sezioni nascoste",
-/*633*/ "Pianifica", "Una volta", "Altre opzioni", "Ogni quanto?", "Già pianificato", "Togli da questo giorno", "es. testosterone enantato, creatina …", "Tuoi", "«{name}» è già nel piano ({r}). Sostituire con il nuovo ritmo? (Annulla = aggiungi in più)", "Pianificato: {name}", "Rimosso", "Pianifica per questo giorno", "Tocca un giorno futuro per pianificare qualcosa."
+/*633*/ "Pianifica", "Una volta", "Altre opzioni", "Ogni quanto?", "Già pianificato", "Togli da questo giorno", "es. testosterone enantato, creatina …", "Tuoi", "«{name}» è già nel piano ({r}). Sostituire con il nuovo ritmo? (Annulla = aggiungi in più)", "Pianificato: {name}", "Rimosso", "Pianifica per questo giorno", "Tocca un giorno futuro per pianificare qualcosa.",
+/*646*/ "Crea il tuo piano", "Cosa assumi regolarmente o a breve? Aggiungilo una volta: comparirà il giorno giusto da spuntare.", "Crea piano", "Modifica piano", "Niente in programma oggi", "Pianifica qualcosa", "Suggerimento: tocca un giorno futuro nel calendario per pianificare. ✎ modifica una voce."
 ]);
