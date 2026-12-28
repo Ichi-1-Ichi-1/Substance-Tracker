@@ -566,8 +566,9 @@ async function renderDay() {
     }
     html += `</div>`;
   } else if (!db.substances.length) {
-    html += `<div class="card empty">${tr('Noch kein Plan angelegt.')}<br><br><button class="btn primary" onclick="tab='plan';render()">${tr('Zum Plan')}</button></div>`;
+    html += `<div class="card empty">${tr('Noch kein Plan angelegt.')}<br><br><button class="btn primary" onclick="planDialog(${isToday ? '' : `'${k}'`})">＋ ${tr('Planen')}</button></div>`;
   }
+  if (k > todayKey() && db.substances.length) html += `<button class="btn" style="width:100%;margin-bottom:12px" onclick="planDialog('${k}')">＋ ${tr('Für diesen Tag planen')}</button>`;
 
   // ---- Planned but not ticked off in the last 7 days ----
   if (isToday) {
@@ -1034,8 +1035,10 @@ async function renderHistory() {
   for (let i = 0; i < lead; i++) cal += `<button class="out" tabindex="-1"></button>`;
   for (let d = 1; d <= nDays; d++) {
     const k = `${calMonth}-${pad(d)}`, day = peekDay(k), logs = logsOn(k);
-    const dots = [...new Set(logs.map(colorOf))].slice(0, 4).map(c => `<i style="background:${esc(c)}"></i>`).join('');
-    cal += `<button class="${k === today ? 'today' : ''}" onclick="openDay('${k}')"${day.mood != null ? ` data-m style="--mc:${moodColor(day.mood)}"` : ''}>
+    const dueK = k > today ? db.substances.filter(x => isDue(x, k)) : [];
+    const planned = dueK.length, special = dueK.some(x => !(x.mode === 'interval' && x.interval === 1));
+    const dots = planned ? Array.from({ length: Math.min(planned, 4) }, () => '<i class="p"></i>').join('') : [...new Set(logs.map(colorOf))].slice(0, 4).map(c => `<i style="background:${esc(c)}"></i>`).join('');
+    cal += `<button class="${k === today ? 'today' : ''}${k > today ? ' fut' : ''}${special ? ' pl' : ''}" onclick="${k > today ? `planDialog('${k}')` : `openDay('${k}')`}"${day.mood != null ? ` data-m style="--mc:${moodColor(day.mood)}"` : ''}>
       <span>${d}</span><span class="e">${day.mood != null ? moodIcon(day.mood) : (day.note || fileDays.has(k) ? '·' : '')}</span><span class="m">${dots}</span></button>`;
   }
   cal += `</div>`;
@@ -1046,7 +1049,7 @@ async function renderHistory() {
   for (const l of monthLogs) { const key = l.name + '|' + l.unit; (totals[key] ||= { name: l.name, unit: l.unit, sum: 0, n: 0, color: colorOf(l) }); totals[key].sum += l.amount || 0; totals[key].n++; }
   const moods = Object.entries(db.days).filter(([k, d]) => k.startsWith(calMonth) && d.mood != null).map(([, d]) => d.mood);
 
-  let html = `<div class="seg" style="margin-bottom:10px"><button class="on">${tr('Kalender')}</button><button onclick="setHistMode('list')">${tr('Liste')}</button></div><div class="card">${cal}</div>`;
+  let html = `<div class="seg" style="margin-bottom:10px"><button class="on">${tr('Kalender')}</button><button onclick="setHistMode('list')">${tr('Liste')}</button></div><div class="card">${cal}<div class="muted" style="font-size:12px;margin-top:10px">${tr('Tippe auf einen Tag in der Zukunft, um dort etwas zu planen.')}</div></div>`;
   html += `<h2>${tr('Diesen Monat')}</h2><div class="card">
     <div class="muted">${moods.length ? tr('Stimmung Ø {a} an {n} Tagen', { a: fmtNum(moods.reduce((a, b) => a + b, 0) / moods.length, 1), n: moods.length }) : tr('Keine Stimmung erfasst')}</div>
     ${Object.keys(totals).length ? `<table style="margin-top:8px"><tr><th>${tr('Was')}</th><th class="num">${tr('Anzahl')}</th><th class="num">${tr('Gesamt')}</th></tr>
@@ -1232,7 +1235,7 @@ window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTi
 
 // ---------- Plan ----------
 function renderPlan() {
-  header(tr('Plan'), tr('{n} aktiv', { n: db.substances.filter(s => s.active).length }), `<button class="btn small" onclick="openLexikon()">${tr('Lexikon')}</button><button class="btn primary small" onclick="editSubstance()">＋ ${tr('Neu')}</button>`);
+  header(tr('Plan'), tr('{n} aktiv', { n: db.substances.filter(s => s.active).length }), `<button class="btn small" onclick="openLexikon()">${tr('Lexikon')}</button><button class="btn primary small" onclick="planDialog()">＋ ${tr('Neu')}</button>`);
   let html = '';
   for (const [c, t] of Object.entries(CATS)) {
     const list = db.substances.filter(s => s.category === c).sort((a, b) => (b.active - a.active) || a.name.localeCompare(b.name));
@@ -1329,6 +1332,130 @@ function editSubstance(id) {
     save(); render(); toast(tr('Gespeichert'));
   };
   dlg.returnValue = ''; dlg.showModal();
+}
+
+// ---------- Simple planning (calendar tap, "+ Neu", future days) ----------
+// One sheet for everything: a one-off date (e.g. a single injection), daily, weekdays, every X days or as needed.
+function planDialog(date, presetName) {
+  const d0 = date || todayKey();
+  const already = date ? db.substances.filter(x => isDue(x, date)) : [];
+  const dlg = $('#dlg');
+  let mode = date ? 'once' : 'weekdays';
+  const modes = [['once', tr('Einmalig')], ['daily', tr('Täglich')], ['weekdays', tr('Wochentage')], ['interval', tr('Alle X Tage')], ['asneeded', tr('Nach Bedarf')]];
+  dlg.innerHTML = `<form method="dialog" id="pf">
+    <h3>${tr('Planen')}${date ? ` <span class="muted" style="font-size:14px;font-weight:500">· ${fmtDay(date)}</span>` : ''}</h3>
+    ${already.length ? `<div class="muted" style="margin:2px 0 6px">${tr('Schon geplant')}</div>` + already.map(x => `<div class="entry row"><div class="grow"><div class="name">${esc(x.name)}</div><div class="muted">${doseText(x, x.dose)} · ${scheduleText(x)}</div></div>
+      <button type="button" class="btn small ghost" aria-label="${tr('Aus diesem Tag entfernen')}" onclick="unplanDay('${x.id}','${date}')">✕</button></div>`).join('') : ''}
+    <label>${tr('Was?')}</label><input name="name" autocomplete="off" value="${esc(presetName || '')}" placeholder="${tr('z. B. Testosteron Enanthat, Kreatin …')}">
+    <div class="sugg" id="psugg"></div>
+    <div class="muted" id="plex" style="margin-top:4px"></div>
+    <div class="grid2">
+      <div><label>${tr('Menge')}</label><input name="dose" inputmode="decimal"></div>
+      <div><label>${tr('Einheit')}</label><select name="unit">${UNITS.map(u => `<option value="${u}" ${u === 'mg' ? 'selected' : ''}>${tr(u)}</option>`).join('')}</select></div>
+    </div>
+    <label>${tr('Wie oft?')}</label>
+    <div class="chips" id="pmodes">${modes.map(([m, t]) => `<button type="button" class="chip" data-m="${m}">${t}</button>`).join('')}</div>
+    <div id="pwdBox"><div class="days" style="margin-top:10px">${[1, 2, 3, 4, 5, 6, 0].map(w => `<label><input type="checkbox" name="pwd" value="${w}" ${parseDay(d0).getDay() === w ? 'checked' : ''}>${WEEKDAYS[w]}</label>`).join('')}</div></div>
+    <div id="pivBox"><label>${tr('Alle wie viele Tage? (1 = täglich, 3,5 = E3.5D, 7 = wöchentlich)')}</label><input name="iv" inputmode="decimal" value="7"></div>
+    <div class="grid2" id="pdateBox">
+      <div><label id="pStartLbl">${tr('Start')}</label><input name="start" type="date" value="${d0}"></div>
+      <div id="pEndBox"><label>${tr('Bis (optional)')}</label><input name="end" type="date"></div>
+    </div>
+    <details style="margin-top:14px"><summary class="muted" style="cursor:pointer">${tr('Mehr Optionen')}</summary>
+      <div class="grid2">
+        <div><label>${tr('Kategorie')}</label><select name="category">${Object.entries(CATS).map(([c, t]) => `<option value="${c}">${t}</option>`).join('')}</select></div>
+        <div><label>${tr('Form')}</label><select name="form">${Object.entries(FORMS).map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}</select></div>
+        <div><label>${tr('Mal pro Tag')}</label><input name="tpd" inputmode="numeric" value="1"></div>
+        <div><label>${tr('Konzentration mg/ml')}</label><input name="conc" inputmode="decimal" placeholder="${tr('optional')}"></div>
+      </div>
+      <label>${tr('Notizen')}</label><input name="notes" placeholder="${tr('z. B. Hersteller, Charge, Zweck')}">
+    </details>
+    <div class="actions">
+      <button class="btn primary" value="save">${tr('Planen')}</button>
+      <button class="btn" value="cancel" formnovalidate>${tr('Abbrechen')}</button>
+    </div></form>`;
+  const f = dlg.querySelector('#pf');
+  const sync = () => {
+    f.querySelectorAll('#pmodes .chip').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
+    $('#pwdBox').style.display = mode === 'weekdays' ? '' : 'none';
+    $('#pivBox').style.display = mode === 'interval' ? '' : 'none';
+    $('#pdateBox').style.display = mode === 'asneeded' ? 'none' : '';
+    $('#pEndBox').style.display = mode === 'once' ? 'none' : '';
+    $('#pStartLbl').textContent = mode === 'once' ? tr('Datum') : tr('Start');
+  };
+  f.querySelector('#pmodes').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { mode = b.dataset.m; sync(); } });
+  sync();
+  // Name: own substances and past entries first, then the lexicon. Picking fills amount, unit, category and form.
+  const fillFrom = name => {
+    const n = name.trim().toLowerCase(); if (!n) return;
+    const sub = [...db.substances].reverse().find(x => x.name.toLowerCase() === n);
+    const prev = [...db.logs].reverse().find(x => x.name.toLowerCase() === n);
+    const e = lookup(name);
+    const cat = sub ? sub.category : prev ? prev.category : e ? e.cat : f.category.value;
+    f.category.value = cat;
+    f.form.value = sub ? sub.form : cat === 'ped' ? 'inj' : cat === 'pep' ? 'sc' : 'oral';
+    if (!f.dose.value) { const v = sub ? sub.dose : prev ? prev.amount : null; if (v != null) f.dose.value = v; }
+    const u = sub ? sub.unit : prev ? prev.unit : null; if (u) f.unit.value = u;
+    if (sub && sub.conc) f.conc.value = sub.conc;
+    $('#plex').textContent = e ? `${e.name}: ${tr('Halbwertszeit')} ${e.range}` : '';
+  };
+  const sugg = $('#psugg'); let picks = [];
+  const showSugg = () => {
+    const q = f.name.value.trim().toLowerCase();
+    const own = [...new Set([...db.substances.map(x => x.name), ...pastFree().map(r => r.l.name)])].filter(n => (!q || n.toLowerCase().includes(q)) && n.toLowerCase() !== q).slice(0, q ? 5 : 8);
+    const ownKeys = new Set(own.map(normName));
+    const lex = q.length < 2 ? [] : LEX.filter(e => !ownKeys.has(normName(e.name)) && [e.name, ...e.aliases].some(a => a.toLowerCase().includes(q)))
+      .sort((a, b) => (b.name.toLowerCase().startsWith(q) - a.name.toLowerCase().startsWith(q)) || a.name.localeCompare(b.name)).slice(0, 6);
+    picks = [...own.map(n => ({ name: n, own: true })), ...lex.map(e => ({ name: e.name, cat: e.cat }))];
+    sugg.innerHTML = picks.map((p, i) => `<button type="button" class="sg" data-i="${i}"><span class="name">${esc(p.name)}</span><span class="mono">${p.own ? tr('Eigene') : `${CATS[p.cat] || ''} · ${tr('Lexikon')}`}</span></button>`).join('');
+  };
+  sugg.addEventListener('pointerdown', e => e.preventDefault());
+  sugg.addEventListener('click', e => { const b = e.target.closest('.sg'); if (!b) return; f.name.value = picks[+b.dataset.i].name; sugg.innerHTML = ''; fillFrom(f.name.value); });
+  f.name.addEventListener('input', showSugg);
+  f.name.addEventListener('focus', showSugg);
+  f.name.addEventListener('change', () => fillFrom(f.name.value));
+  f.name.addEventListener('blur', () => setTimeout(() => { sugg.innerHTML = ''; }, 150));
+  if (presetName) fillFrom(presetName);
+  f.addEventListener('submit', e => {
+    if (!e.submitter || e.submitter.value !== 'save') return;
+    const err = !f.name.value.trim() ? tr('Name und Dosis angeben') : num(f.dose.value) == null ? tr('Name und Dosis angeben')
+      : mode === 'weekdays' && !f.querySelector('[name=pwd]:checked') ? tr('Mindestens einen Wochentag wählen')
+      : mode !== 'once' && mode !== 'asneeded' && f.end.value && f.end.value < (f.start.value || todayKey()) ? tr('Das Ende liegt vor dem Start') : '';
+    if (err) { e.preventDefault(); toast(err); }
+  });
+  dlg.onclose = () => {
+    if (dlg.returnValue !== 'save') return;
+    const name = f.name.value.trim(), dose = num(f.dose.value), unit = f.unit.value, start = f.start.value || d0;
+    const base = { name, category: f.category.value, form: f.form.value, dose, unit, conc: num(f.conc.value),
+      timesPerDay: Math.max(1, Math.round(num(f.tpd.value) || 1)), notes: f.notes.value.trim(), active: true };
+    const same = x => x.name.toLowerCase() === name.toLowerCase();
+    if (mode === 'once') {
+      const ex = db.substances.find(x => same(x) && x.mode === 'dates' && x.dose === dose && x.unit === unit);
+      if (ex) { ex.dates = [...new Set([...(ex.dates || []), start])].sort(); ex.active = true; ex.start = ex.dates[0] < (ex.start || ex.dates[0]) ? ex.dates[0] : (ex.start || ex.dates[0]); ex.end = ''; }
+      else db.substances.push({ id: uid(), ...base, color: COLORS[db.substances.length % COLORS.length], mode: 'dates', dates: [start], interval: 1, weekdays: [], start, end: '' });
+    } else {
+      const sched = mode === 'asneeded' ? { mode: 'asneeded', interval: 1, weekdays: [], start: todayKey(), end: '' }
+        : { mode: mode === 'weekdays' ? 'weekdays' : 'interval', interval: mode === 'daily' ? 1 : Math.max(0.5, num(f.iv.value) || 1),
+            weekdays: [...f.querySelectorAll('[name=pwd]:checked')].map(c => Number(c.value)), start, end: f.end.value };
+      const ex = db.substances.find(x => same(x) && x.mode !== 'dates');
+      if (ex && confirm(tr('„{name}“ ist schon im Plan ({r}). Durch den neuen Rhythmus ersetzen? (Abbrechen = zusätzlich anlegen)', { name: ex.name, r: scheduleText(ex) })))
+        Object.assign(ex, base, sched, { dates: [] });
+      else db.substances.push({ id: uid(), ...base, color: COLORS[db.substances.length % COLORS.length], dates: [], ...sched });
+    }
+    save(); render(); toast(tr('Geplant: {name}', { name }));
+  };
+  dlg.returnValue = ''; dlg.showModal();
+  if (!presetName) setTimeout(() => f.name.focus(), 50);
+}
+// Take one day out of the plan: one-off dates are removed, recurring items are skipped for that day.
+function unplanDay(id, d) {
+  const x = subById(id); if (!x) return;
+  if (x.mode === 'dates') {
+    x.dates = (x.dates || []).filter(k => k !== d);
+    if (!x.dates.length) { if (db.logs.some(l => l.subId === x.id)) x.active = false; else db.substances = db.substances.filter(s => s.id !== x.id); }
+  } else setSkipped(id, d, true);
+  save(); $('#dlg').close(); render(); toast(tr('Entfernt'));
+  planDialog(d);
 }
 
 function parseDates(t) {

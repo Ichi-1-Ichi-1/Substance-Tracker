@@ -195,5 +195,6 @@ I18N_ADD('tr', [
 /*620*/ "Birçok ilacın yıkımını hızlandırır – etkileri belirgin şekilde azalabilir.",
 /*621*/ "Bundan sonra düzenli al", "Bitiş (isteğe bağlı)", "Sadece planla (kayıt yok)", "Şu an planda: {r}", "En az bir gün seç", "Planlamak için miktar gir", "Bitiş, başlangıçtan önce", "Plan güncellendi: {name}",
 /*629*/ "Öneriyi gizle", "{n} gizli öneriyi yeniden göster",
-/*631*/ "Bölümü gizle", "Gizli bölümler"
+/*631*/ "Bölümü gizle", "Gizli bölümler",
+/*633*/ "Planla", "Bir kez", "Daha fazla seçenek", "Ne sıklıkla?", "Zaten planlı", "Bu günden kaldır", "örn. testosteron enantat, kreatin …", "Seninkiler", "“{name}” zaten planda ({r}). Yeni ritimle değiştirilsin mi? (İptal = ayrıca ekle)", "Planlandı: {name}", "Kaldırıldı", "Bu gün için planla", "Bir şey planlamak için gelecekteki bir güne dokun."
 ]);

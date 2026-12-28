@@ -195,5 +195,6 @@ I18N_ADD('it', [
 /*620*/ "Accelera la degradazione di molti farmaci: il loro effetto può ridursi molto.",
 /*621*/ "Assumere regolarmente da ora", "Fino al (facoltativo)", "Solo pianificare (senza voce)", "Attualmente nel piano: {r}", "Scegli almeno un giorno della settimana", "Inserisci una quantità per pianificarlo", "La fine è prima dell’inizio", "Piano aggiornato: {name}",
 /*629*/ "Nascondi suggerimento", "Mostra di nuovo {n} suggerimenti nascosti",
-/*631*/ "Nascondi sezione", "Sezioni nascoste"
+/*631*/ "Nascondi sezione", "Sezioni nascoste",
+/*633*/ "Pianifica", "Una volta", "Altre opzioni", "Ogni quanto?", "Già pianificato", "Togli da questo giorno", "es. testosterone enantato, creatina …", "Tuoi", "«{name}» è già nel piano ({r}). Sostituire con il nuovo ritmo? (Annulla = aggiungi in più)", "Pianificato: {name}", "Rimosso", "Pianifica per questo giorno", "Tocca un giorno futuro per pianificare qualcosa."
 ]);

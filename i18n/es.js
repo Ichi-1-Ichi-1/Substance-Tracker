@@ -195,5 +195,6 @@ I18N_ADD('es', [
 /*620*/ "Acelera la degradación de muchos medicamentos: su efecto puede disminuir mucho.",
 /*621*/ "Tomar regularmente a partir de ahora", "Hasta (opcional)", "Solo planificar (sin registro)", "Ahora en el plan: {r}", "Elige al menos un día de la semana", "Indica una cantidad para planificarlo", "El final es anterior al inicio", "Plan actualizado: {name}",
 /*629*/ "Ocultar sugerencia", "Volver a mostrar {n} sugerencias ocultas",
-/*631*/ "Ocultar sección", "Secciones ocultas"
+/*631*/ "Ocultar sección", "Secciones ocultas",
+/*633*/ "Planificar", "Una vez", "Más opciones", "¿Con qué frecuencia?", "Ya planificado", "Quitar de este día", "p. ej. enantato de testosterona, creatina …", "Tuyos", "«{name}» ya está en el plan ({r}). ¿Sustituir por el nuevo ritmo? (Cancelar = añadir además)", "Planificado: {name}", "Eliminado", "Planificar para este día", "Toca un día futuro para planificar algo."
 ]);

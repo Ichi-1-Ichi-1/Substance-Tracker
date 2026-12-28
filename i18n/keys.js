@@ -634,5 +634,18 @@ window.I18N_KEYS = [
   /*630*/ "{n} ausgeblendete Vorschläge wieder anzeigen",
   /*631*/ "Bereich ausblenden",
   /*632*/ "Ausgeblendete Bereiche",
+  /*633*/ "Planen",
+  /*634*/ "Einmalig",
+  /*635*/ "Mehr Optionen",
+  /*636*/ "Wie oft?",
+  /*637*/ "Schon geplant",
+  /*638*/ "Aus diesem Tag entfernen",
+  /*639*/ "z. B. Testosteron Enanthat, Kreatin …",
+  /*640*/ "Eigene",
+  /*641*/ "„{name}“ ist schon im Plan ({r}). Durch den neuen Rhythmus ersetzen? (Abbrechen = zusätzlich anlegen)",
+  /*642*/ "Geplant: {name}",
+  /*643*/ "Entfernt",
+  /*644*/ "Für diesen Tag planen",
+  /*645*/ "Tippe auf einen Tag in der Zukunft, um dort etwas zu planen.",
 ];
 window.I18N_RANGE_TOKENS = ["vom Körper reguliert", "je nach Wirkstoff", "je nach Vitamin", "je nach Inhaltsstoff", "nicht anwendbar", "langsame Verstoffwechsler", "aktiver Metabolit", "mit Metabolit", "längster Ester", "Leberspeicher", "Carnosin-Speicher", "Speicher", "Körper", "Blut", "Gewebe", "Verdauung", "Enzymhemmung", "Wirkung", "Metabolit", "unklar", "unsicher", "sehr variabel", "variabel", "dosisabhängig", "bei hohen Dosen", "über Monate", "Monate", "Jahre", "Wochen", "Tage", "Stunden", "Stunde", "Minuten", "Std.", "Min.", "kurz", "lang", "bis", "oral", "Inj.", "Tierdaten", "pro Stunde", "Abbau", "gelegentlich", "bei Dauerkonsum", "pH-abhängig", "meist", "geraucht", "wenige", "als", "bei", "sehr", "potent", "länger", "Inhaltsstoff"];

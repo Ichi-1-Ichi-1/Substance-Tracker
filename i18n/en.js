@@ -195,5 +195,6 @@ I18N_ADD('en', [
 /*620*/ "Speeds up the breakdown of many medicines – their effect can drop considerably.",
 /*621*/ "Take regularly from now on", "Until (optional)", "Only schedule (no entry)", "Currently in plan: {r}", "Pick at least one weekday", "Enter an amount to schedule it", "The end is before the start", "Plan updated: {name}",
 /*629*/ "Hide suggestion", "Show {n} hidden suggestions again",
-/*631*/ "Hide section", "Hidden sections"
+/*631*/ "Hide section", "Hidden sections",
+/*633*/ "Plan", "Once", "More options", "How often?", "Already planned", "Remove from this day", "e.g. testosterone enanthate, creatine …", "Yours", "“{name}” is already in your plan ({r}). Replace it with the new schedule? (Cancel = add as an extra item)", "Planned: {name}", "Removed", "Plan for this day", "Tap a day in the future to plan something there."
 ]);
